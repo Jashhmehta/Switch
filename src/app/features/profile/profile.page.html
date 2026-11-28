@@ -1,0 +1,135 @@
+<app-page-header title="Profile" subtitle="The stored facts that later drive resume generation">
+  @if (!loading() && !error()) {
+    <span class="save-state t-secondary">{{ saveState() }}</span>
+    <button mat-flat-button type="button" [disabled]="!dirty() || saving()" (click)="save()">
+      {{ saving() ? 'Saving' : 'Save changes' }}
+    </button>
+  }
+</app-page-header>
+
+@if (loading()) {
+  <p class="t-secondary" role="status">Loading profile</p>
+} @else if (error()) {
+  <section class="card">
+    <app-empty-state icon="error_outline" [message]="error() ?? ''">
+      <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+    </app-empty-state>
+  </section>
+} @else if (profile(); as p) {
+  <div class="stack">
+    <section class="card">
+      <h2 class="card-title">Who you are</h2>
+      <div class="fields">
+        <mat-form-field appearance="outline">
+          <mat-label>Full name</mat-label>
+          <input matInput [value]="p.fullName" (input)="patch({ fullName: read($event) })" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" [value]="p.email" (input)="patch({ email: read($event) })" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Phone</mat-label>
+          <input matInput [value]="p.phone" (input)="patch({ phone: read($event) })" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Location</mat-label>
+          <input matInput [value]="p.location" (input)="patch({ location: read($event) })" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>LinkedIn URL</mat-label>
+          <input matInput [value]="p.linkedinUrl" (input)="patch({ linkedinUrl: read($event) })" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>GitHub URL</mat-label>
+          <input matInput [value]="p.githubUrl" (input)="patch({ githubUrl: read($event) })" />
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="wide">
+        <mat-label>Headline</mat-label>
+        <input matInput [value]="p.headline" (input)="patch({ headline: read($event) })" />
+      </mat-form-field>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Where you stand</h2>
+      <div class="fields">
+        <mat-form-field appearance="outline">
+          <mat-label>Years of experience</mat-label>
+          <input
+            matInput
+            type="number"
+            step="0.5"
+            min="0"
+            [value]="p.yearsExperience"
+            (input)="patch({ yearsExperience: readNumber($event) })"
+          />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Current CTC</mat-label>
+          <input matInput [value]="p.currentCtc" (input)="patch({ currentCtc: read($event) })" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Target CTC</mat-label>
+          <input matInput [value]="p.targetCtc" (input)="patch({ targetCtc: read($event) })" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Notice period</mat-label>
+          <input
+            matInput
+            [value]="p.noticePeriod"
+            (input)="patch({ noticePeriod: read($event) })"
+          />
+        </mat-form-field>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Employment</h2>
+      <app-employment-editor
+        [entries]="p.employment"
+        (entriesChange)="patch({ employment: $event })"
+      />
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Education</h2>
+      <app-education-editor
+        [entries]="p.education"
+        (entriesChange)="patch({ education: $event })"
+      />
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Skills</h2>
+      <app-skills-editor [groups]="p.skills" (groupsChange)="patch({ skills: $event })" />
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Facts</h2>
+      <app-facts-editor [facts]="p.facts" (factsChange)="patch({ facts: $event })" />
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Certifications</h2>
+      <app-string-list-editor
+        [items]="p.certifications"
+        itemLabel="certification"
+        emptyMessage="No certifications recorded."
+        (itemsChange)="patch({ certifications: $event })"
+      />
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Honest gaps</h2>
+      <app-string-list-editor
+        [items]="p.honestGaps"
+        itemLabel="gap"
+        emptyMessage="No gaps recorded."
+        (itemsChange)="patch({ honestGaps: $event })"
+      />
+      <p class="hint t-secondary">{{ honestGapsHint }}</p>
+    </section>
+  </div>
+}

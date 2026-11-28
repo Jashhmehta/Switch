@@ -1,0 +1,49 @@
+// Shared by the repeatable editors on the profile page.
+.entry {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+  background: var(--surface);
+}
+
+.entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.entry-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.entry-controls {
+  display: flex;
+  align-items: center;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-1) var(--space-2);
+}
+
+.fields mat-form-field {
+  width: 100%;
+}
+
+.sub-label {
+  display: block;
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.empty {
+  margin: 0 0 var(--space-3);
+  font-size: 13px;
+}
