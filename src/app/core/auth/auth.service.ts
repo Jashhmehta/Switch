@@ -47,6 +47,21 @@ export class AuthService {
     return this.sessionState();
   }
 
+  /**
+   * Email and password, the primary way in. Throws so the caller can show its
+   * own error state.
+   */
+  async signInWithPassword(email: string, password: string): Promise<void> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase is not configured. Fill in the environment file.');
+    }
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      console.error('[auth] signInWithPassword failed', error);
+      throw new Error(error.message);
+    }
+  }
+
   /** Sends a magic link. Throws so the caller can show its own error state. */
   async sendMagicLink(email: string): Promise<void> {
     if (!isSupabaseConfigured()) {

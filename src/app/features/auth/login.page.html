@@ -11,54 +11,97 @@
       </div>
     }
 
-    @if (sent()) {
+    @if (redirectError()) {
+      <div class="notice notice-danger spaced" role="alert">
+        <p class="notice-title">That sign in link did not work</p>
+        <p>{{ redirectError() }}</p>
+      </div>
+    }
+
+    <form class="form" (submit)="signIn($event)">
+      <mat-form-field appearance="outline">
+        <mat-label>Email address</mat-label>
+        <input
+          matInput
+          type="email"
+          name="email"
+          autocomplete="username"
+          inputmode="email"
+          required
+          [disabled]="busy()"
+          [value]="email()"
+          (input)="onEmailInput($event)"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <input
+          matInput
+          [type]="showPassword() ? 'text' : 'password'"
+          name="password"
+          autocomplete="current-password"
+          [disabled]="busy()"
+          [value]="password()"
+          (input)="onPasswordInput($event)"
+        />
+        <button
+          mat-icon-button
+          matIconSuffix
+          type="button"
+          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          (click)="togglePassword()"
+        >
+          <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
+
+      @if (error()) {
+        <div class="notice notice-danger" role="alert">{{ error() }}</div>
+      }
+
+      <button mat-flat-button type="submit" [disabled]="busy() || !configured || !canSignIn()">
+        @if (signingIn()) {
+          <mat-progress-spinner diameter="18" mode="indeterminate" />
+          <span>Signing in</span>
+        } @else {
+          <span>Sign in</span>
+        }
+      </button>
+    </form>
+
+    <div class="divider"><span>or</span></div>
+
+    @if (linkSent()) {
       <div class="notice notice-good" role="status">
         <p class="notice-title">Check your inbox</p>
         <p>
           A sign in link is on its way to {{ sentTo() }}. It is valid for one hour and can be used
-          once.
+          once, so open it in this browser and do not forward it.
         </p>
       </div>
-      <button mat-stroked-button type="button" (click)="reset()">Use a different address</button>
+      <button mat-stroked-button type="button" class="wide" (click)="resetLink()">
+        Send another link
+      </button>
     } @else {
-      <form class="form" (submit)="send($event)">
-        <mat-form-field appearance="outline">
-          <mat-label>Email address</mat-label>
-          <input
-            matInput
-            type="email"
-            name="email"
-            autocomplete="email"
-            inputmode="email"
-            required
-            [disabled]="sending()"
-            [value]="email()"
-            (input)="onEmailInput($event)"
-          />
-          <mat-hint>The address of the single account in this project.</mat-hint>
-        </mat-form-field>
-
-        @if (error()) {
-          <div class="notice notice-danger" role="alert">{{ error() }}</div>
+      <button
+        mat-stroked-button
+        type="button"
+        class="wide"
+        [disabled]="busy() || !configured || email().trim().length === 0"
+        (click)="sendMagicLink()"
+      >
+        @if (sendingLink()) {
+          <mat-progress-spinner diameter="18" mode="indeterminate" />
+          <span>Sending</span>
+        } @else {
+          <span>Email me a magic link</span>
         }
-
-        <button
-          mat-flat-button
-          type="submit"
-          [disabled]="sending() || !configured || email().trim().length === 0"
-        >
-          @if (sending()) {
-            <mat-progress-spinner diameter="18" mode="indeterminate" />
-            <span>Sending</span>
-          } @else {
-            <span>Send magic link</span>
-          }
-        </button>
-      </form>
-
-      <p class="foot t-secondary">
-        There is no sign up. The account is created in the Supabase dashboard.
-      </p>
+      </button>
     }
+
+    <p class="foot t-secondary">
+      There is no sign up. The account is created in the Supabase dashboard.
+    </p>
   </section>
 </main>
