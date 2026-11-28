@@ -1,0 +1,28 @@
+<app-page-header title="Insights" subtitle="Counts, response rate by source, gap report" />
+
+@if (loading()) {
+  <p class="t-secondary" role="status">Loading insights</p>
+} @else if (error()) {
+  <section class="card">
+    <app-empty-state icon="error_outline" [message]="error() ?? ''">
+      <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+    </app-empty-state>
+  </section>
+} @else {
+  <div class="stack">
+    <div class="tiles">
+      <app-stat-tile label="Total jobs" [value]="tileTotalJobs()" />
+      <app-stat-tile label="Applied" [value]="tileApplied()" />
+      <app-stat-tile label="In progress" [value]="tileInProgress()" note="Screening or interview" />
+      <app-stat-tile
+        label="Response rate"
+        [value]="tileResponseRate()"
+        [note]="responseRateNote()"
+      />
+    </div>
+
+    <app-response-rate-panel [rows]="responseRate()" />
+    <app-gap-report-panel [rows]="gaps()" />
+    <app-applications-over-time-panel [weeks]="weeks()" />
+  </div>
+}
