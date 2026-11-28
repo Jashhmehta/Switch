@@ -3,6 +3,7 @@ import { supabase } from '../supabase/supabase.client';
 import type { VJobRow } from '../supabase/v-jobs.row';
 import { ACTIVE_STATUSES } from '../models/application.model';
 import type { Job, JobFilters, ScoreBreakdown } from '../models/job.model';
+import { toIsoDate } from '../utils/date.util';
 import { ToastService } from './toast.service';
 
 /**
@@ -62,7 +63,7 @@ function isoDaysAgo(days: number): string {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() - days);
-  return d.toISOString().slice(0, 10);
+  return toIsoDate(d);
 }
 
 /** PostgREST treats these as syntax inside an or() filter. */

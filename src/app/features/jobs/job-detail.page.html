@@ -115,13 +115,22 @@
           <p class="hint t-secondary">This posting has no apply link.</p>
         }
 
-        <button
-          mat-stroked-button
-          type="button"
-          class="action"
-          disabled
-          [matTooltip]="applyTooltip"
-        >
+        @if (j.isApplied && j.applicationId) {
+          <mat-form-field appearance="outline" class="status-select">
+            <mat-label>Status</mat-label>
+            <mat-select
+              [value]="j.applicationStatus"
+              [disabled]="savingStatus()"
+              (selectionChange)="changeStatus($event.value)"
+            >
+              @for (option of statusOptions; track option.value) {
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+
+        <button mat-stroked-button type="button" class="action" (click)="openApplicationDialog()">
           {{ j.isApplied ? 'Edit application' : 'Mark as applied' }}
         </button>
 

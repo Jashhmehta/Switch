@@ -9,6 +9,9 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   JOB_SOURCE_LABELS,
@@ -16,7 +19,16 @@ import {
   ROLE_TRACK_LABELS,
   type Job,
 } from '../../core/models/job.model';
+import {
+  APPLICATION_STATUS_LABELS,
+  type ApplicationStatus,
+} from '../../core/models/application.model';
 import { RESUME_PHASE_B_TOOLTIP } from '../../core/models/resume.model';
+import { ApplicationsService } from '../../core/services/applications.service';
+import {
+  ApplicationDialogComponent,
+  type ApplicationDialogData,
+} from '../applications/application-dialog.component';
 import { JobsService } from '../../core/services/jobs.service';
 import { formatDate } from '../../core/utils/date.util';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
@@ -31,6 +43,8 @@ import { ScorePanelComponent } from './score-panel.component';
   imports: [
     RouterLink,
     MatButtonModule,
+    MatFormFieldModule,
+    MatSelectModule,
     MatTooltipModule,
     EmptyStateComponent,
     FieldRowComponent,
@@ -45,6 +59,8 @@ import { ScorePanelComponent } from './score-panel.component';
 })
 export class JobDetailPage {
   private readonly jobsService = inject(JobsService);
+  private readonly applications = inject(ApplicationsService);
+  private readonly dialog = inject(MatDialog);
 
   /** Bound from the route parameter by withComponentInputBinding. */
   readonly id = input.required<string>();
@@ -54,7 +70,11 @@ export class JobDetailPage {
   protected readonly error = signal<string | null>(null);
 
   protected readonly resumeTooltip = RESUME_PHASE_B_TOOLTIP;
-  protected readonly applyTooltip = 'Application tracking arrives at the next build step';
+  protected readonly savingStatus = signal(false);
+
+  protected readonly statusOptions = (
+    Object.keys(APPLICATION_STATUS_LABELS) as ApplicationStatus[]
+  ).map((value) => ({ value, label: APPLICATION_STATUS_LABELS[value] }));
 
   private readonly reloadToken = signal(0);
 
@@ -85,6 +105,42 @@ export class JobDetailPage {
 
   protected reload(): void {
     this.reloadToken.update((n) => n + 1);
+  }
+
+  protected openApplicationDialog(): void {
+    const job = this.job();
+    if (!job) {
+      return;
+    }
+    const data: ApplicationDialogData = {
+      jobId: job.id,
+      company: job.company,
+      roleTitle: job.roleTitle,
+      isEdit: job.isApplied,
+    };
+
+    this.dialog
+      .open(ApplicationDialogComponent, { data })
+      .afterClosed()
+      .subscribe((saved) => {
+        if (saved) {
+          this.reload();
+        }
+      });
+  }
+
+  protected async changeStatus(status: ApplicationStatus): Promise<void> {
+    const job = this.job();
+    if (!job?.applicationId) {
+      return;
+    }
+    this.savingStatus.set(true);
+    try {
+      await this.applications.updateStatus(job.applicationId, status);
+      this.reload();
+    } finally {
+      this.savingStatus.set(false);
+    }
   }
 
   protected readonly trackLabel = computed(() => {

@@ -1,0 +1,90 @@
+<app-page-header title="Applications" subtitle="What has been sent, and what needs chasing" />
+
+@if (loading()) {
+  <p class="t-secondary" role="status">Loading applications</p>
+} @else if (error()) {
+  <section class="card">
+    <app-empty-state icon="error_outline" [message]="error() ?? ''">
+      <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+    </app-empty-state>
+  </section>
+} @else {
+  <div class="stack">
+    @if (queue().length > 0) {
+      <app-follow-up-queue [jobs]="queue()" [busyId]="busyId()" (action)="onQueueAction($event)" />
+    }
+
+    <section class="card">
+      <h2 class="card-title">All applications</h2>
+
+      @if (rows().length === 0) {
+        <app-empty-state
+          icon="inbox"
+          message="Nothing has been applied to yet. Mark a job as applied from its detail page and it will show up here."
+        >
+          <a mat-stroked-button routerLink="/jobs">Browse jobs</a>
+        </app-empty-state>
+      } @else {
+        <table class="apps">
+          <thead>
+            <tr>
+              <th scope="col">Company</th>
+              <th scope="col">Role</th>
+              <th scope="col">Track</th>
+              <th scope="col">Status</th>
+              <th scope="col">
+                <button type="button" class="sort" (click)="sortBy('applied')">
+                  Applied
+                  <span class="arrow">{{ arrowFor('applied') }}</span>
+                </button>
+              </th>
+              <th scope="col">
+                <button type="button" class="sort" (click)="sortBy('days')">
+                  Days since
+                  <span class="arrow">{{ arrowFor('days') }}</span>
+                </button>
+              </th>
+              <th scope="col">Next follow up</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of sortedRows(); track row.applicationId) {
+              <tr>
+                <td data-label="Company">
+                  <a [routerLink]="['/jobs', row.jobId]">{{ row.company }}</a>
+                </td>
+                <td data-label="Role">{{ row.roleTitle }}</td>
+                <td data-label="Track">{{ trackLabel(row.roleTrack) }}</td>
+                <td data-label="Status">
+                  <mat-form-field appearance="outline" class="status-cell">
+                    <mat-select
+                      [value]="row.status"
+                      [disabled]="busyId() === row.applicationId"
+                      [attr.aria-label]="'Status for ' + row.company + ', ' + row.roleTitle"
+                      (selectionChange)="changeStatus(row.applicationId, $event.value)"
+                    >
+                      @for (option of statusOptions; track option.value) {
+                        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </td>
+                <td data-label="Applied" class="t-tabular">
+                  {{ formatted(row.appliedAt) }}
+                </td>
+                <td data-label="Days since" class="t-tabular">
+                  {{ daysSince(row.appliedAt) }}
+                </td>
+                <td data-label="Next follow up" class="t-tabular">
+                  {{ row.nextFollowUpAt ? formatted(row.nextFollowUpAt) : 'None set' }}
+                </td>
+                <td data-label="Source">{{ sourceLabel(row) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  </div>
+}

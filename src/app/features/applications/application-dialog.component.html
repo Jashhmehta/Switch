@@ -1,0 +1,81 @@
+<h2 mat-dialog-title>{{ data.isEdit ? 'Edit application' : 'Mark as applied' }}</h2>
+
+<mat-dialog-content>
+  <p class="context t-secondary">{{ data.company }}, {{ data.roleTitle }}</p>
+
+  @if (loading()) {
+    <p class="t-secondary" role="status">Loading the saved application</p>
+  }
+
+  <form class="form">
+    <mat-form-field appearance="outline">
+      <mat-label>Status</mat-label>
+      <mat-select [value]="status()" (selectionChange)="status.set($event.value)">
+        @for (option of statusOptions; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Applied date</mat-label>
+      <input
+        matInput
+        [matDatepicker]="appliedPicker"
+        [value]="appliedDate()"
+        (dateChange)="onAppliedDateChange($event.value)"
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="appliedPicker" />
+      <mat-datepicker #appliedPicker />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Next follow up</mat-label>
+      <input
+        matInput
+        [matDatepicker]="followUpPicker"
+        [value]="followUpDate()"
+        (dateChange)="followUpDate.set($event.value)"
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="followUpPicker" />
+      <mat-datepicker #followUpPicker />
+      <mat-hint>Defaults to a week after the applied date.</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Recruiter name</mat-label>
+      <input
+        matInput
+        type="text"
+        [value]="recruiterName()"
+        (input)="recruiterName.set(valueOf($event))"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Recruiter email</mat-label>
+      <input
+        matInput
+        type="email"
+        [value]="recruiterEmail()"
+        (input)="recruiterEmail.set(valueOf($event))"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Notes</mat-label>
+      <textarea matInput rows="3" [value]="notes()" (input)="notes.set(valueOf($event))"></textarea>
+    </mat-form-field>
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [disabled]="saving()" (click)="cancel()">Cancel</button>
+  <button mat-flat-button type="button" [disabled]="saving() || loading()" (click)="save()">
+    {{ saving() ? 'Saving' : 'Save' }}
+  </button>
+</mat-dialog-actions>

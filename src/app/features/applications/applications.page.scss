@@ -1,0 +1,111 @@
+@use 'typography' as type;
+
+.apps {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.apps th {
+  @include type.micro;
+  text-align: left;
+  color: var(--text-muted);
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.apps td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.apps tr:last-child td {
+  border-bottom: none;
+}
+
+.apps a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.apps a:hover {
+  text-decoration: underline;
+}
+
+.sort {
+  @include type.micro;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sort:hover {
+  color: var(--text);
+}
+
+.arrow {
+  font-size: 10px;
+}
+
+.status-cell {
+  width: 150px;
+  --mat-form-field-container-height: 40px;
+}
+
+::ng-deep .status-cell .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+// Below the breakpoint the table becomes one stacked block per application,
+// so nothing has to scroll sideways at 400px.
+@media (max-width: 900px) {
+  .apps thead {
+    display: none;
+  }
+
+  .apps,
+  .apps tbody,
+  .apps tr,
+  .apps td {
+    display: block;
+    width: 100%;
+  }
+
+  .apps tr {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .apps tr:last-child {
+    border-bottom: none;
+  }
+
+  .apps td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+    border-bottom: none;
+  }
+
+  .apps td::before {
+    content: attr(data-label);
+    flex: 0 0 120px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .status-cell {
+    width: auto;
+    flex: 1;
+  }
+}
