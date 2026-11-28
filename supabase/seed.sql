@@ -1,0 +1,7 @@
+-- Optional seed data for local checking. Nothing here runs automatically.
+--
+-- Replace the owner_id below with your auth user's id, which you can read from
+-- the Supabase dashboard under Authentication, Users. Inserting through the SQL
+-- editor bypasses auth.uid(), so owner_id has to be supplied explicitly.
+--
+-- Left empty on purpose: add rows only once RLS is verified.
