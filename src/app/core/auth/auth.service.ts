@@ -55,12 +55,14 @@ export class AuthService {
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: `${window.location.origin}/jobs`,
+        emailRedirectTo: window.location.origin,
         // Single user, created in the Supabase dashboard. No sign up flow.
         shouldCreateUser: false,
       },
     });
     if (error) {
+      // Logged as well as shown, so the full Supabase error is inspectable.
+      console.error('[auth] signInWithOtp failed', error);
       throw new Error(error.message);
     }
   }

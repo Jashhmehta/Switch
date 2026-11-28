@@ -29,7 +29,12 @@ export class LoginPage {
     this.error.set(null);
   }
 
-  protected async send(): Promise<void> {
+  /**
+   * The native submit is stopped here. Without it the browser does a GET to
+   * /login?email=... and reloads the page before anything is sent.
+   */
+  protected async send(event?: Event): Promise<void> {
+    event?.preventDefault();
     const address = this.email().trim();
     if (address.length === 0 || this.sending()) {
       return;

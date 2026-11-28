@@ -7,7 +7,7 @@
     <p class="t-secondary" role="status">Loading the saved application</p>
   }
 
-  <form class="form">
+  <form class="form" (submit)="$event.preventDefault()">
     <mat-form-field appearance="outline">
       <mat-label>Status</mat-label>
       <mat-select [value]="status()" (selectionChange)="status.set($event.value)">

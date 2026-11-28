@@ -30,3 +30,7 @@ export const supabase: SupabaseClient = createClient(
     },
   },
 );
+
+// Confirms at a glance which project the client is pointed at. The anon key is
+// deliberately not logged.
+console.info('[supabase] project url:', environment.supabaseUrl || '(not configured)');

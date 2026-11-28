@@ -21,7 +21,7 @@
       </div>
       <button mat-stroked-button type="button" (click)="reset()">Use a different address</button>
     } @else {
-      <form class="form" (ngSubmit)="send()">
+      <form class="form" (submit)="send($event)">
         <mat-form-field appearance="outline">
           <mat-label>Email address</mat-label>
           <input
