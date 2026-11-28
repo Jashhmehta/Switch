@@ -1,0 +1,66 @@
+<div class="filter-bar" role="search">
+  <mat-form-field appearance="outline" class="search">
+    <mat-label>Search</mat-label>
+    <input
+      matInput
+      type="search"
+      [value]="filters().search"
+      (input)="onSearch($event)"
+      placeholder="Company or role title"
+    />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Role track</mat-label>
+    <mat-select [value]="filters().track" (selectionChange)="emit({ track: $event.value })">
+      @for (option of trackOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Freshness</mat-label>
+    <mat-select [value]="filters().freshness" (selectionChange)="emit({ freshness: $event.value })">
+      @for (option of freshnessOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Min score</mat-label>
+    <mat-select [value]="filters().minScore" (selectionChange)="emit({ minScore: $event.value })">
+      @for (option of scoreOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Status</mat-label>
+    <mat-select [value]="filters().status" (selectionChange)="emit({ status: $event.value })">
+      @for (option of statusOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Source</mat-label>
+    <mat-select [value]="filters().source" (selectionChange)="emit({ source: $event.value })">
+      @for (option of sourceOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Sort</mat-label>
+    <mat-select [value]="filters().sort" (selectionChange)="emit({ sort: $event.value })">
+      @for (option of sortOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>

@@ -1,0 +1,42 @@
+.filter-bar {
+  position: sticky;
+  top: var(--app-bar-h);
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3) 0;
+  margin-bottom: var(--space-2);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+mat-form-field {
+  width: 168px;
+  // Material reserves a row under each field for hints and errors. None of
+  // these fields use one, so it is removed to keep the bar a single row high.
+  --mat-form-field-container-height: 44px;
+}
+
+mat-form-field.search {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+::ng-deep .filter-bar .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .filter-bar {
+    position: static;
+  }
+  mat-form-field {
+    width: calc(50% - var(--space-1));
+  }
+  mat-form-field.search {
+    flex-basis: 100%;
+    width: 100%;
+  }
+}

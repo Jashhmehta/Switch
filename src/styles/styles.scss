@@ -71,7 +71,9 @@ a {
 }
 
 .page {
-  padding: var(--space-5) 0 var(--space-7);
+  // Vertical only: a padding shorthand here would wipe .container's gutter.
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-7);
 }
 
 // Vertical rhythm helper for stacked panels.

@@ -1,0 +1,33 @@
+<app-page-header title="Jobs" subtitle="Everything the sweeps captured" />
+
+<app-job-filters [filters]="filters()" (filtersChange)="applyFilters($event)" />
+
+@if (loading()) {
+  <p class="status-line t-secondary" role="status">Loading jobs</p>
+  <div class="card-grid" aria-hidden="true">
+    @for (placeholder of skeletons; track placeholder) {
+      <div class="card skeleton"></div>
+    }
+  </div>
+} @else if (error()) {
+  <section class="card">
+    <app-empty-state icon="error_outline" [message]="error() ?? ''">
+      <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+    </app-empty-state>
+  </section>
+} @else if (jobs().length === 0) {
+  <section class="card">
+    <app-empty-state icon="filter_alt_off" message="No jobs match these filters.">
+      @if (!isDefault()) {
+        <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+      }
+    </app-empty-state>
+  </section>
+} @else {
+  <p class="status-line t-secondary" role="status">{{ countLine() }}</p>
+  <div class="card-grid">
+    @for (job of jobs(); track job.id) {
+      <app-job-card [job]="job" />
+    }
+  </div>
+}

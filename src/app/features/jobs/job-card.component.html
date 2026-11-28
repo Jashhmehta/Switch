@@ -1,0 +1,28 @@
+<a class="job-card" [routerLink]="['/jobs', job().id]">
+  <span class="company">{{ job().company }}</span>
+  <span class="role">{{ job().roleTitle }}</span>
+
+  <span class="meta-row">
+    @if (job().location) {
+      <span>{{ job().location }}</span>
+    }
+    @if (job().workMode) {
+      <span>{{ job().workMode }}</span>
+    }
+    @if (job().experienceRequired) {
+      <span>{{ job().experienceRequired }}</span>
+    }
+    @if (!job().location && !job().workMode && !job().experienceRequired) {
+      <span>Location not stated</span>
+    }
+  </span>
+
+  <span class="footer">
+    <app-score-badge [score]="job().confidenceScore" [breakdown]="job().scoreBreakdown" />
+    <app-freshness-pill [postedAt]="job().postedAt" />
+    <span class="source t-micro">{{ sourceLabel() }}</span>
+    @if (job().applicationStatus; as status) {
+      <app-status-chip [status]="status" />
+    }
+  </span>
+</a>

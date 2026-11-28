@@ -1,0 +1,155 @@
+import { inject, Injectable } from '@angular/core';
+import { supabase } from '../supabase/supabase.client';
+import type { VJobRow } from '../supabase/v-jobs.row';
+import { ACTIVE_STATUSES } from '../models/application.model';
+import type { Job, JobFilters } from '../models/job.model';
+import { ToastService } from './toast.service';
+
+/** Maps one v_jobs row to the domain model. The only mapping in the app. */
+export function mapJob(row: VJobRow): Job {
+  return {
+    id: row.id,
+    source: row.source,
+    sourceSite: row.source_site,
+    roleTrack: row.role_track,
+    company: row.company,
+    companyType: row.company_type,
+    roleTitle: row.role_title,
+    location: row.location,
+    workMode: row.work_mode,
+    experienceRequired: row.experience_required,
+    salaryRange: row.salary_range,
+    postedAt: row.posted_at,
+    capturedAt: row.captured_at,
+    applyLink: row.apply_link,
+    jdResponsibilities: row.jd_responsibilities,
+    jdRequirements: row.jd_requirements,
+    jdRaw: row.jd_raw,
+    confidenceScore: row.confidence_score,
+    scoreBreakdown: row.score_breakdown,
+    whyFit: row.why_fit,
+    gaps: row.gaps,
+    legit: row.legit,
+    legitNote: row.legit_note,
+    isActive: row.is_active,
+    isApplied: row.is_applied,
+    applicationId: row.application_id,
+    applicationStatus: row.application_status,
+    appliedAt: row.applied_at,
+    daysSincePosted: row.days_since_posted,
+  };
+}
+
+/** An ISO date N days before today, for the freshness windows. */
+function isoDaysAgo(days: number): string {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** PostgREST treats these as syntax inside an or() filter. */
+function sanitiseSearch(term: string): string {
+  return term.replace(/[,()%*\\]/g, ' ').trim();
+}
+
+@Injectable({ providedIn: 'root' })
+export class JobsService {
+  private readonly toast = inject(ToastService);
+
+  /**
+   * Reads v_jobs with the filter bar applied.
+   *
+   * The freshness window filters on posted_at, so a job whose posting did not
+   * state a date is only reachable with freshness set to Any. That is the cost
+   * of freshness being honest about missing dates.
+   */
+  async list(filters: JobFilters): Promise<Job[]> {
+    let query = supabase.from('v_jobs').select('*');
+
+    if (filters.track !== 'all') {
+      query = query.eq('role_track', filters.track);
+    }
+    if (filters.source !== 'all') {
+      query = query.eq('source', filters.source);
+    }
+    if (filters.freshness !== 'any') {
+      query = query.gte('posted_at', isoDaysAgo(Number(filters.freshness)));
+    }
+    if (filters.minScore !== 'any') {
+      query = query.gte('confidence_score', Number(filters.minScore));
+    }
+
+    switch (filters.status) {
+      case 'not_applied':
+        query = query.is('application_id', null);
+        break;
+      case 'applied':
+        query = query.not('application_id', 'is', null);
+        break;
+      case 'active':
+        query = query.in('application_status', [...ACTIVE_STATUSES]);
+        break;
+      case 'all':
+        break;
+    }
+
+    const term = sanitiseSearch(filters.search);
+    if (term.length > 0) {
+      query = query.or(`company.ilike.%${term}%,role_title.ilike.%${term}%`);
+    }
+
+    switch (filters.sort) {
+      case 'posted':
+        query = query.order('posted_at', { ascending: false, nullsFirst: false });
+        break;
+      case 'score':
+        query = query.order('confidence_score', {
+          ascending: false,
+          nullsFirst: false,
+        });
+        break;
+      case 'captured':
+        query = query.order('captured_at', { ascending: false });
+        break;
+    }
+
+    const { data, error } = await query.returns<VJobRow[]>();
+    if (error) {
+      throw new Error(this.toast.fromError('Could not load jobs', error));
+    }
+    return (data ?? []).map(mapJob);
+  }
+
+  async getById(id: string): Promise<Job | null> {
+    const { data, error } = await supabase
+      .from('v_jobs')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle<VJobRow>();
+
+    if (error) {
+      throw new Error(this.toast.fromError('Could not load the job', error));
+    }
+    return data ? mapJob(data) : null;
+  }
+
+  /** Counts by application status, with 'not_applied' for jobs with none. */
+  async countsByStatus(): Promise<Record<string, number>> {
+    const { data, error } = await supabase
+      .from('v_jobs')
+      .select('application_status')
+      .returns<Pick<VJobRow, 'application_status'>[]>();
+
+    if (error) {
+      throw new Error(this.toast.fromError('Could not count jobs', error));
+    }
+
+    const counts: Record<string, number> = {};
+    for (const row of data ?? []) {
+      const key = row.application_status ?? 'not_applied';
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return counts;
+  }
+}
