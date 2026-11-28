@@ -26,6 +26,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { daysSinceIso, formatDate } from '../../core/utils/date.util';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
+import { SkeletonComponent } from '../../shared/ui/skeleton.component';
 import { FollowUpQueueComponent, type FollowUpAction } from './follow-up-queue.component';
 
 type SortKey = 'applied' | 'days';
@@ -39,6 +40,7 @@ type SortKey = 'applied' | 'days';
     MatSelectModule,
     PageHeaderComponent,
     EmptyStateComponent,
+    SkeletonComponent,
     FollowUpQueueComponent,
   ],
   templateUrl: './applications.page.html',

@@ -3,6 +3,7 @@ import { BaseChartDirective } from 'ng2-charts';
 import type { Chart, ChartConfiguration, Plugin } from 'chart.js';
 import { LOW_SAMPLE_THRESHOLD, type ResponseRateRow } from '../../core/models/insights.model';
 import { JOB_SOURCE_LABELS, ROLE_TRACK_LABELS } from '../../core/models/job.model';
+import { prefersReducedMotion } from '../../shared/motion';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 
 const SERIES = '#1a3c5e';
@@ -163,6 +164,8 @@ export class ResponseRatePanelComponent {
   ];
 
   protected readonly chartOptions: ChartConfiguration<'bar'>['options'] = {
+    // CSS cannot reach a canvas, so the media query is honoured here.
+    animation: prefersReducedMotion() ? false : undefined,
     indexAxis: 'y',
     responsive: true,
     maintainAspectRatio: false,

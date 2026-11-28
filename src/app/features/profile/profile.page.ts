@@ -15,6 +15,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { valueOf } from '../../shared/list-ops';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
+import { SkeletonComponent } from '../../shared/ui/skeleton.component';
 import { StringListEditorComponent } from '../../shared/ui/string-list-editor.component';
 import { EducationEditorComponent } from './education-editor.component';
 import { EmploymentEditorComponent } from './employment-editor.component';
@@ -29,6 +30,7 @@ import { SkillsEditorComponent } from './skills-editor.component';
     MatInputModule,
     PageHeaderComponent,
     EmptyStateComponent,
+    SkeletonComponent,
     StringListEditorComponent,
     EducationEditorComponent,
     EmploymentEditorComponent,

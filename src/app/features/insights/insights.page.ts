@@ -18,6 +18,7 @@ import {
 import { InsightsService } from '../../core/services/insights.service';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
+import { SkeletonComponent } from '../../shared/ui/skeleton.component';
 import { StatTileComponent } from '../../shared/ui/stat-tile.component';
 import { ApplicationsOverTimePanelComponent } from './applications-over-time-panel.component';
 import { GapReportPanelComponent } from './gap-report-panel.component';
@@ -31,6 +32,7 @@ const GAP_REPORT_LIMIT = 20;
     MatButtonModule,
     PageHeaderComponent,
     EmptyStateComponent,
+    SkeletonComponent,
     StatTileComponent,
     ResponseRatePanelComponent,
     GapReportPanelComponent,

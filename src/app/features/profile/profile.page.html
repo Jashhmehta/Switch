@@ -9,6 +9,7 @@
 
 @if (loading()) {
   <p class="t-secondary" role="status">Loading profile</p>
+  <app-skeleton [count]="3" [height]="160" />
 } @else if (error()) {
   <section class="card">
     <app-empty-state icon="error_outline" [message]="error() ?? ''">

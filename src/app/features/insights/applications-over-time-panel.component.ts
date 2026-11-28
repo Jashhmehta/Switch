@@ -3,6 +3,7 @@ import { BaseChartDirective } from 'ng2-charts';
 import type { ChartConfiguration } from 'chart.js';
 import type { WeekCount } from '../../core/models/insights.model';
 import { formatDate } from '../../core/utils/date.util';
+import { prefersReducedMotion } from '../../shared/motion';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 
 @Component({
@@ -62,6 +63,8 @@ export class ApplicationsOverTimePanelComponent {
   });
 
   protected readonly chartOptions: ChartConfiguration<'line'>['options'] = {
+    // CSS cannot reach a canvas, so the media query is honoured here.
+    animation: prefersReducedMotion() ? false : undefined,
     responsive: true,
     maintainAspectRatio: false,
     interaction: { mode: 'index', intersect: false },
