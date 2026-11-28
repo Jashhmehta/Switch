@@ -1,37 +1,42 @@
 // Design tokens. Light theme only, but every colour is a token so a dark
 // theme stays a later, contained change.
 :root {
-  --bg:            #f6f7f9;
-  --surface:       #ffffff;
-  --surface-sunk:  #eef1f4;
-  --border:        #dde3e9;
-  --text:          #14181d;
-  --text-muted:    #5b6673;
-  --accent:        #1a3c5e;
-  --accent-soft:   #e8eef4;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-sunk: #eef1f4;
+  --border: #dde3e9;
+  --text: #14181d;
+  --text-muted: #5b6673;
+  --accent: #1a3c5e;
+  --accent-soft: #e8eef4;
 
-  --good:          #2c7049;
-  --good-soft:     #e2f0e8;
-  --info:          #2b5f94;
-  --info-soft:     #e4edf6;
-  --warn:          #8a6118;
-  --warn-soft:     #fbf0db;
-  --danger:        #a3302a;
-  --danger-soft:   #f8e6e5;
+  --good: #2c7049;
+  --good-soft: #e2f0e8;
+  --info: #2b5f94;
+  --info-soft: #e4edf6;
+  --warn: #8a6118;
+  --warn-soft: #fbf0db;
+  --danger: #a3302a;
+  --danger-soft: #f8e6e5;
 
-  --radius:        8px;
-  --radius-sm:     6px;
+  --radius: 8px;
+  --radius-sm: 6px;
 
-  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
-  --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
 
   --shadow-card: 0 1px 2px rgba(20, 24, 29, 0.06);
 
   // Layout
-  --content-max:   1200px;
-  --gutter:        24px;
-  --app-bar-h:     56px;
+  --content-max: 1200px;
+  --gutter: 24px;
+  --app-bar-h: 56px;
 }
 
 // Font stack, as a Sass variable so the Material theme can consume it too.
-$font-stack: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-stack: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;

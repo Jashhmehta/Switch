@@ -1,0 +1,43 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="app-bar">
+  <div class="container bar-inner">
+    <a class="brand" routerLink="/jobs" aria-label="SWITCH, go to jobs">SWITCH</a>
+
+    <nav class="nav" aria-label="Main">
+      @for (item of navItems; track item.path) {
+        <a
+          class="nav-link"
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: false }"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <button
+      mat-icon-button
+      class="account"
+      [matMenuTriggerFor]="accountMenu"
+      aria-label="Account menu"
+    >
+      <mat-icon>account_circle</mat-icon>
+    </button>
+
+    <mat-menu #accountMenu="matMenu">
+      @if (email()) {
+        <div class="menu-email t-secondary">{{ email() }}</div>
+      }
+      <button mat-menu-item type="button" (click)="signOut()">
+        <mat-icon>logout</mat-icon>
+        <span>Sign out</span>
+      </button>
+    </mat-menu>
+  </div>
+</header>
+
+<main id="main" class="container page">
+  <router-outlet />
+</main>

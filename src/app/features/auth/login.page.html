@@ -1,0 +1,64 @@
+<main class="login">
+  <section class="card login-card">
+    <h1 class="brand">SWITCH</h1>
+    <p class="lede">Sign in to read the jobs the sweeps captured.</p>
+
+    @if (!configured) {
+      <div class="notice notice-warn" role="status">
+        Supabase is not configured yet. Fill in
+        <code>src/environments/environment.development.ts</code> with the project URL and anon key,
+        then reload.
+      </div>
+    }
+
+    @if (sent()) {
+      <div class="notice notice-good" role="status">
+        <p class="notice-title">Check your inbox</p>
+        <p>
+          A sign in link is on its way to {{ sentTo() }}. It is valid for one hour and can be used
+          once.
+        </p>
+      </div>
+      <button mat-stroked-button type="button" (click)="reset()">Use a different address</button>
+    } @else {
+      <form class="form" (ngSubmit)="send()">
+        <mat-form-field appearance="outline">
+          <mat-label>Email address</mat-label>
+          <input
+            matInput
+            type="email"
+            name="email"
+            autocomplete="email"
+            inputmode="email"
+            required
+            [disabled]="sending()"
+            [value]="email()"
+            (input)="onEmailInput($event)"
+          />
+          <mat-hint>The address of the single account in this project.</mat-hint>
+        </mat-form-field>
+
+        @if (error()) {
+          <div class="notice notice-danger" role="alert">{{ error() }}</div>
+        }
+
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="sending() || !configured || email().trim().length === 0"
+        >
+          @if (sending()) {
+            <mat-progress-spinner diameter="18" mode="indeterminate" />
+            <span>Sending</span>
+          } @else {
+            <span>Send magic link</span>
+          }
+        </button>
+      </form>
+
+      <p class="foot t-secondary">
+        There is no sign up. The account is created in the Supabase dashboard.
+      </p>
+    }
+  </section>
+</main>

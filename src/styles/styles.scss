@@ -8,17 +8,19 @@
 // Material surfaces and plain surfaces cannot drift apart.
 html {
   height: 100%;
-  @include mat.theme((
-    color: (
-      primary: mat.$azure-palette,
-      tertiary: mat.$blue-palette,
-    ),
-    typography: (
-      plain-family: tokens.$font-stack,
-      brand-family: tokens.$font-stack,
-    ),
-    density: 0,
-  ));
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: (
+        plain-family: tokens.$font-stack,
+        brand-family: tokens.$font-stack,
+      ),
+      density: 0,
+    )
+  );
 
   --mat-sys-surface: var(--surface);
   --mat-sys-on-surface: var(--text);
@@ -27,7 +29,9 @@ html {
 }
 
 // ------------------------------------------------------------------- reset
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   color-scheme: light;
@@ -40,8 +44,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4 { margin: 0; font-weight: 600; }
-a { color: var(--accent); }
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+}
+a {
+  color: var(--accent);
+}
 
 // ------------------------------------------------------------------ layout
 // Max 1200px, centred, 24px side gutter. Used by the shell and every page.
@@ -53,10 +65,14 @@ a { color: var(--accent); }
 }
 
 @media (max-width: 480px) {
-  :root { --gutter: 16px; }
+  :root {
+    --gutter: 16px;
+  }
 }
 
-.page { padding: var(--space-5) 0 var(--space-7); }
+.page {
+  padding: var(--space-5) 0 var(--space-7);
+}
 
 // Vertical rhythm helper for stacked panels.
 .stack {
@@ -87,11 +103,15 @@ a { color: var(--accent); }
 }
 
 @media (max-width: 700px) {
-  .card-grid { grid-template-columns: 1fr; }
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 // --------------------------------------------------------------- utilities
-.muted { color: var(--text-muted); }
+.muted {
+  color: var(--text-muted);
+}
 
 .meta-row {
   display: flex;
@@ -100,12 +120,16 @@ a { color: var(--accent); }
   @include type.secondary;
 }
 
-.preserve-breaks { white-space: pre-wrap; }
+.preserve-breaks {
+  white-space: pre-wrap;
+}
 
 .sr-only {
   position: absolute;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
