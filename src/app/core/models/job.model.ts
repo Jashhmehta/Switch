@@ -1,8 +1,11 @@
+import type { Database } from '../supabase/database.types';
 import type { ApplicationStatus } from './application.model';
 
-export type RoleTrack = 'SE' | 'BA';
-export type JobSource = 'routine' | 'manual';
-export type LegitStatus = 'verified' | 'probably_genuine' | 'unverified';
+// Taken from the generated enums so a change in the database shows up here as
+// a compile error rather than as a wrong string at runtime.
+export type RoleTrack = Database['public']['Enums']['role_track'];
+export type JobSource = Database['public']['Enums']['job_source'];
+export type LegitStatus = Database['public']['Enums']['legit_status'];
 
 export interface ScoreBreakdown {
   requirements: number; // out of 35

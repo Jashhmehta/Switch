@@ -2,8 +2,25 @@ import { inject, Injectable } from '@angular/core';
 import { supabase } from '../supabase/supabase.client';
 import type { VJobRow } from '../supabase/v-jobs.row';
 import { ACTIVE_STATUSES } from '../models/application.model';
-import type { Job, JobFilters } from '../models/job.model';
+import type { Job, JobFilters, ScoreBreakdown } from '../models/job.model';
 import { ToastService } from './toast.service';
+
+/**
+ * score_breakdown is jsonb, so the database cannot promise its shape. This
+ * checks before the value is trusted, and drops a malformed one rather than
+ * letting the score panel render NaN.
+ */
+function readScoreBreakdown(value: unknown): ScoreBreakdown | null {
+  if (value === null || typeof value !== 'object') {
+    return null;
+  }
+  const candidate = value as Record<string, unknown>;
+  const numeric = ['requirements', 'experience', 'competition', 'blockers'];
+  if (!numeric.every((key) => typeof candidate[key] === 'number')) {
+    return null;
+  }
+  return value as ScoreBreakdown;
+}
 
 /** Maps one v_jobs row to the domain model. The only mapping in the app. */
 export function mapJob(row: VJobRow): Job {
@@ -26,7 +43,7 @@ export function mapJob(row: VJobRow): Job {
     jdRequirements: row.jd_requirements,
     jdRaw: row.jd_raw,
     confidenceScore: row.confidence_score,
-    scoreBreakdown: row.score_breakdown,
+    scoreBreakdown: readScoreBreakdown(row.score_breakdown),
     whyFit: row.why_fit,
     gaps: row.gaps,
     legit: row.legit,
@@ -57,13 +74,7 @@ function sanitiseSearch(term: string): string {
 export class JobsService {
   private readonly toast = inject(ToastService);
 
-  /**
-   * Reads v_jobs with the filter bar applied.
-   *
-   * The freshness window filters on posted_at, so a job whose posting did not
-   * state a date is only reachable with freshness set to Any. That is the cost
-   * of freshness being honest about missing dates.
-   */
+  /** Reads v_jobs with the filter bar applied. */
   async list(filters: JobFilters): Promise<Job[]> {
     let query = supabase.from('v_jobs').select('*');
 
@@ -74,7 +85,12 @@ export class JobsService {
       query = query.eq('source', filters.source);
     }
     if (filters.freshness !== 'any') {
-      query = query.gte('posted_at', isoDaysAgo(Number(filters.freshness)));
+      // coalesce(posted_at, captured_at::date) >= cutoff, written the only way
+      // PostgREST can express it. A job whose posting stated no date still
+      // shows up under a freshness window, judged by when it was captured,
+      // while its pill keeps reading "Date not stated".
+      const cutoff = isoDaysAgo(Number(filters.freshness));
+      query = query.or(`posted_at.gte.${cutoff},and(posted_at.is.null,captured_at.gte.${cutoff})`);
     }
     if (filters.minScore !== 'any') {
       query = query.gte('confidence_score', Number(filters.minScore));
@@ -101,7 +117,11 @@ export class JobsService {
 
     switch (filters.sort) {
       case 'posted':
-        query = query.order('posted_at', { ascending: false, nullsFirst: false });
+        // Null posted dates sort last, then fall back to capture order so the
+        // undated jobs are at least sensibly arranged among themselves.
+        query = query
+          .order('posted_at', { ascending: false, nullsFirst: false })
+          .order('captured_at', { ascending: false });
         break;
       case 'score':
         query = query.order('confidence_score', {

@@ -1,5 +1,8 @@
-export type ApplicationStatus =
-  'applied' | 'screening' | 'interview' | 'offer' | 'rejected' | 'withdrawn';
+import type { Database } from '../supabase/database.types';
+
+// Taken from the generated enum so a change in the database shows up here as a
+// compile error rather than as a wrong string at runtime.
+export type ApplicationStatus = Database['public']['Enums']['application_status'];
 
 /** The statuses that still count as live, used by the jobs list status filter. */
 export const ACTIVE_STATUSES: readonly ApplicationStatus[] = [

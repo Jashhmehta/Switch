@@ -20,6 +20,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/jobs/jobs-list.page').then((m) => m.JobsListPage),
       },
       {
+        path: 'jobs/:id',
+        title: 'Job, SWITCH',
+        loadComponent: () => import('./features/jobs/job-detail.page').then((m) => m.JobDetailPage),
+      },
+      {
         path: 'applications',
         title: 'Applications, SWITCH',
         loadComponent: () =>

@@ -1,43 +1,24 @@
-import type { ApplicationStatus } from '../models/application.model';
-import type { JobSource, LegitStatus, RoleTrack, ScoreBreakdown } from '../models/job.model';
+import type { Database } from './database.types';
+import type { ScoreBreakdown } from '../models/job.model';
+
+type JobRow = Database['public']['Tables']['jobs']['Row'];
+type ApplicationRow = Database['public']['Tables']['applications']['Row'];
 
 /**
- * The shape of one row of the v_jobs view.
+ * One row of the v_jobs view: every jobs column, plus the application columns
+ * the view joins on.
  *
- * Hand written until `supabase gen types typescript` can be run against the
- * live schema, at which point this is replaced by database.types.ts and the
- * mapper below is pointed at the generated row type.
+ * The generated database.types.ts currently has an empty Views block, so the
+ * view's shape is composed here from the generated table rows rather than
+ * hand written, which keeps it from drifting away from the real columns. Once
+ * views.sql has been run and the types regenerated, this whole file collapses
+ * to `export type VJobRow = Tables<'v_jobs'>`.
  */
-export interface VJobRow {
-  id: string;
-  source: JobSource;
-  source_site: string | null;
-  role_track: RoleTrack;
-  company: string;
-  company_type: string | null;
-  role_title: string;
-  location: string | null;
-  work_mode: string | null;
-  experience_required: string | null;
-  salary_range: string | null;
-  posted_at: string | null;
-  captured_at: string;
-  apply_link: string | null;
-  jd_raw: string | null;
-  jd_responsibilities: string | null;
-  jd_requirements: string | null;
-  confidence_score: number | null;
+export interface VJobRow extends Omit<JobRow, 'score_breakdown'> {
+  // Narrowed from the generated Json. mapJob validates before trusting it.
   score_breakdown: ScoreBreakdown | null;
-  why_fit: string | null;
-  gaps: string | null;
-  legit: LegitStatus | null;
-  legit_note: string | null;
-  is_active: boolean;
-  last_checked_at: string | null;
-  created_at: string;
-  updated_at: string;
   application_id: string | null;
-  application_status: ApplicationStatus | null;
+  application_status: ApplicationRow['status'] | null;
   applied_at: string | null;
   next_follow_up_at: string | null;
   resume_id: string | null;

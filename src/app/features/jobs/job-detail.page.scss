@@ -1,0 +1,103 @@
+@use 'typography' as type;
+
+.back {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  color: var(--accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.company {
+  margin: var(--space-1) 0 0;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.meta-row {
+  margin: var(--space-2) 0 0;
+
+  span:not(:last-child)::after {
+    content: '·';
+    margin-left: var(--space-3);
+    color: var(--border);
+  }
+}
+
+.header-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+}
+
+.closed {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: var(--radius-sm);
+  padding: 2px var(--space-2);
+}
+
+.sub {
+  @include type.micro;
+  color: var(--text-muted);
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.sub:first-of-type {
+  margin-top: 0;
+}
+
+.card p {
+  margin: 0;
+}
+
+.legit-note {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.action {
+  width: 100%;
+}
+
+.hint {
+  margin: 0;
+}
+
+.skeleton {
+  background: var(--surface-sunk);
+}
+
+.skeleton.main {
+  height: 320px;
+}
+.skeleton.side {
+  height: 220px;
+}

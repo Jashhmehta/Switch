@@ -1,0 +1,140 @@
+@if (loading()) {
+  <p class="t-secondary" role="status">Loading job</p>
+  <div class="detail-grid" aria-hidden="true">
+    <div class="card skeleton main"></div>
+    <div class="card skeleton side"></div>
+  </div>
+} @else if (error()) {
+  <section class="card">
+    <app-empty-state icon="error_outline" [message]="error() ?? ''">
+      <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+    </app-empty-state>
+  </section>
+} @else if (!job()) {
+  <section class="card">
+    <app-empty-state
+      icon="search_off"
+      message="This job is not in the database. It may have been removed since the link was made."
+    >
+      <a mat-stroked-button routerLink="/jobs">Back to jobs</a>
+    </app-empty-state>
+  </section>
+} @else if (job(); as j) {
+  <a class="back t-secondary" routerLink="/jobs">Back to jobs</a>
+
+  <div class="detail-grid">
+    <div class="main stack">
+      <header>
+        <h1 class="t-page-title">{{ j.roleTitle }}</h1>
+        <p class="company">{{ j.company }}</p>
+        <p class="meta-row">
+          @if (j.location) {
+            <span>{{ j.location }}</span>
+          }
+          @if (j.workMode) {
+            <span>{{ j.workMode }}</span>
+          }
+          @if (j.experienceRequired) {
+            <span>{{ j.experienceRequired }}</span>
+          }
+          <span>{{ trackLabel() }}</span>
+        </p>
+        <p class="header-badges">
+          <app-score-badge [score]="j.confidenceScore" [breakdown]="j.scoreBreakdown" />
+          <app-freshness-pill [postedAt]="j.postedAt" />
+          @if (j.applicationStatus; as status) {
+            <app-status-chip [status]="status" />
+          }
+          @if (!j.isActive) {
+            <span class="closed t-micro">No longer active</span>
+          }
+        </p>
+      </header>
+
+      @if (j.whyFit || j.gaps) {
+        <section class="card">
+          <h2 class="card-title">Why this fits, and what is missing</h2>
+          @if (j.whyFit) {
+            <h3 class="sub">Why this fits</h3>
+            <p class="preserve-breaks">{{ j.whyFit }}</p>
+          }
+          @if (j.gaps) {
+            <h3 class="sub">What is missing</h3>
+            <p class="preserve-breaks">{{ j.gaps }}</p>
+          }
+        </section>
+      }
+
+      <section class="card">
+        <h2 class="card-title">Job description</h2>
+        @if (j.jdResponsibilities || j.jdRequirements) {
+          @if (j.jdResponsibilities) {
+            <h3 class="sub">Responsibilities</h3>
+            <p class="preserve-breaks">{{ j.jdResponsibilities }}</p>
+          }
+          @if (j.jdRequirements) {
+            <h3 class="sub">Requirements</h3>
+            <p class="preserve-breaks">{{ j.jdRequirements }}</p>
+          }
+        } @else if (j.jdRaw) {
+          <p class="preserve-breaks">{{ j.jdRaw }}</p>
+        } @else {
+          <p class="muted">No description was captured for this posting.</p>
+        }
+      </section>
+    </div>
+
+    <aside class="side stack">
+      <app-score-panel [score]="j.confidenceScore" [breakdown]="j.scoreBreakdown" />
+
+      <section class="card">
+        <h2 class="card-title">Facts</h2>
+        <app-field-row label="Posted" [value]="postedLabel()" />
+        <app-field-row label="Captured" [value]="capturedLabel()" />
+        <app-field-row label="Source" [value]="sourceLabel()" />
+        <app-field-row label="Source site" [value]="j.sourceSite ?? 'Not stated'" />
+        <app-field-row label="Company type" [value]="j.companyType ?? 'Not stated'" />
+        <app-field-row label="Salary range" [value]="j.salaryRange ?? 'Not stated'" />
+        <app-field-row label="Legitimacy">
+          <span>{{ legitLabel() }}</span>
+          @if (j.legitNote) {
+            <span class="legit-note">{{ j.legitNote }}</span>
+          }
+        </app-field-row>
+      </section>
+
+      <section class="card actions">
+        <h2 class="card-title">Actions</h2>
+
+        @if (j.applyLink; as link) {
+          <a mat-flat-button [href]="link" target="_blank" rel="noopener" class="action">
+            Open posting
+          </a>
+        } @else {
+          <button mat-flat-button type="button" class="action" disabled>Open posting</button>
+          <p class="hint t-secondary">This posting has no apply link.</p>
+        }
+
+        <button
+          mat-stroked-button
+          type="button"
+          class="action"
+          disabled
+          [matTooltip]="applyTooltip"
+        >
+          {{ j.isApplied ? 'Edit application' : 'Mark as applied' }}
+        </button>
+
+        <button
+          mat-stroked-button
+          type="button"
+          class="action"
+          disabled
+          [matTooltip]="resumeTooltip"
+        >
+          Generate tailored resume
+        </button>
+      </section>
+    </aside>
+  </div>
+}

@@ -1,0 +1,580 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: '17.1';
+  };
+  public: {
+    Tables: {
+      applications: {
+        Row: {
+          applied_at: string;
+          created_at: string;
+          id: string;
+          job_id: string;
+          last_contact_at: string | null;
+          mail_drafted: boolean;
+          next_follow_up_at: string | null;
+          notes: string | null;
+          outcome: string | null;
+          owner_id: string;
+          recruiter_email: string | null;
+          recruiter_name: string | null;
+          resume_id: string | null;
+          status: Database['public']['Enums']['application_status'];
+          updated_at: string;
+        };
+        Insert: {
+          applied_at?: string;
+          created_at?: string;
+          id?: string;
+          job_id: string;
+          last_contact_at?: string | null;
+          mail_drafted?: boolean;
+          next_follow_up_at?: string | null;
+          notes?: string | null;
+          outcome?: string | null;
+          owner_id?: string;
+          recruiter_email?: string | null;
+          recruiter_name?: string | null;
+          resume_id?: string | null;
+          status?: Database['public']['Enums']['application_status'];
+          updated_at?: string;
+        };
+        Update: {
+          applied_at?: string;
+          created_at?: string;
+          id?: string;
+          job_id?: string;
+          last_contact_at?: string | null;
+          mail_drafted?: boolean;
+          next_follow_up_at?: string | null;
+          notes?: string | null;
+          outcome?: string | null;
+          owner_id?: string;
+          recruiter_email?: string | null;
+          recruiter_name?: string | null;
+          resume_id?: string | null;
+          status?: Database['public']['Enums']['application_status'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'applications_job_id_fkey';
+            columns: ['job_id'];
+            isOneToOne: false;
+            referencedRelation: 'jobs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'applications_resume_id_fkey';
+            columns: ['resume_id'];
+            isOneToOne: false;
+            referencedRelation: 'resumes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      events: {
+        Row: {
+          at: string;
+          id: number;
+          job_id: string | null;
+          owner_id: string;
+          payload: Json | null;
+          type: string;
+        };
+        Insert: {
+          at?: string;
+          id?: number;
+          job_id?: string | null;
+          owner_id?: string;
+          payload?: Json | null;
+          type: string;
+        };
+        Update: {
+          at?: string;
+          id?: number;
+          job_id?: string | null;
+          owner_id?: string;
+          payload?: Json | null;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'events_job_id_fkey';
+            columns: ['job_id'];
+            isOneToOne: false;
+            referencedRelation: 'jobs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      jd_keywords: {
+        Row: {
+          category: string | null;
+          created_at: string;
+          id: string;
+          is_gap: boolean;
+          is_required: boolean;
+          job_id: string;
+          keyword: string;
+          owner_id: string;
+        };
+        Insert: {
+          category?: string | null;
+          created_at?: string;
+          id?: string;
+          is_gap?: boolean;
+          is_required?: boolean;
+          job_id: string;
+          keyword: string;
+          owner_id?: string;
+        };
+        Update: {
+          category?: string | null;
+          created_at?: string;
+          id?: string;
+          is_gap?: boolean;
+          is_required?: boolean;
+          job_id?: string;
+          keyword?: string;
+          owner_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'jd_keywords_job_id_fkey';
+            columns: ['job_id'];
+            isOneToOne: false;
+            referencedRelation: 'jobs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      jobs: {
+        Row: {
+          apply_link: string | null;
+          captured_at: string;
+          company: string;
+          company_type: string | null;
+          confidence_score: number | null;
+          created_at: string;
+          experience_required: string | null;
+          gaps: string | null;
+          id: string;
+          is_active: boolean;
+          jd_raw: string | null;
+          jd_requirements: string | null;
+          jd_responsibilities: string | null;
+          last_checked_at: string | null;
+          legit: Database['public']['Enums']['legit_status'] | null;
+          legit_note: string | null;
+          location: string | null;
+          owner_id: string;
+          posted_at: string | null;
+          role_title: string;
+          role_track: Database['public']['Enums']['role_track'];
+          salary_range: string | null;
+          score_breakdown: Json | null;
+          source: Database['public']['Enums']['job_source'];
+          source_site: string | null;
+          updated_at: string;
+          why_fit: string | null;
+          work_mode: string | null;
+        };
+        Insert: {
+          apply_link?: string | null;
+          captured_at?: string;
+          company: string;
+          company_type?: string | null;
+          confidence_score?: number | null;
+          created_at?: string;
+          experience_required?: string | null;
+          gaps?: string | null;
+          id?: string;
+          is_active?: boolean;
+          jd_raw?: string | null;
+          jd_requirements?: string | null;
+          jd_responsibilities?: string | null;
+          last_checked_at?: string | null;
+          legit?: Database['public']['Enums']['legit_status'] | null;
+          legit_note?: string | null;
+          location?: string | null;
+          owner_id?: string;
+          posted_at?: string | null;
+          role_title: string;
+          role_track: Database['public']['Enums']['role_track'];
+          salary_range?: string | null;
+          score_breakdown?: Json | null;
+          source: Database['public']['Enums']['job_source'];
+          source_site?: string | null;
+          updated_at?: string;
+          why_fit?: string | null;
+          work_mode?: string | null;
+        };
+        Update: {
+          apply_link?: string | null;
+          captured_at?: string;
+          company?: string;
+          company_type?: string | null;
+          confidence_score?: number | null;
+          created_at?: string;
+          experience_required?: string | null;
+          gaps?: string | null;
+          id?: string;
+          is_active?: boolean;
+          jd_raw?: string | null;
+          jd_requirements?: string | null;
+          jd_responsibilities?: string | null;
+          last_checked_at?: string | null;
+          legit?: Database['public']['Enums']['legit_status'] | null;
+          legit_note?: string | null;
+          location?: string | null;
+          owner_id?: string;
+          posted_at?: string | null;
+          role_title?: string;
+          role_track?: Database['public']['Enums']['role_track'];
+          salary_range?: string | null;
+          score_breakdown?: Json | null;
+          source?: Database['public']['Enums']['job_source'];
+          source_site?: string | null;
+          updated_at?: string;
+          why_fit?: string | null;
+          work_mode?: string | null;
+        };
+        Relationships: [];
+      };
+      naukri_weekly: {
+        Row: {
+          appearances_period: string | null;
+          applications_sent: number | null;
+          applications_viewed: number | null;
+          completeness_pct: number | null;
+          created_at: string;
+          genuine_action_rate: number | null;
+          id: string;
+          invites_on_target: number | null;
+          invites_received: number | null;
+          off_target_hits: number | null;
+          on_target_hits: number | null;
+          owner_id: string;
+          profile_updated_at: string | null;
+          profile_views: number | null;
+          recruiter_actions: number | null;
+          recs_on_target_pct: number | null;
+          responses: number | null;
+          resume_uploaded_at: string | null;
+          search_appearances: number | null;
+          top_keywords: string[] | null;
+          verdict: string | null;
+          week_of: string;
+        };
+        Insert: {
+          appearances_period?: string | null;
+          applications_sent?: number | null;
+          applications_viewed?: number | null;
+          completeness_pct?: number | null;
+          created_at?: string;
+          genuine_action_rate?: number | null;
+          id?: string;
+          invites_on_target?: number | null;
+          invites_received?: number | null;
+          off_target_hits?: number | null;
+          on_target_hits?: number | null;
+          owner_id?: string;
+          profile_updated_at?: string | null;
+          profile_views?: number | null;
+          recruiter_actions?: number | null;
+          recs_on_target_pct?: number | null;
+          responses?: number | null;
+          resume_uploaded_at?: string | null;
+          search_appearances?: number | null;
+          top_keywords?: string[] | null;
+          verdict?: string | null;
+          week_of: string;
+        };
+        Update: {
+          appearances_period?: string | null;
+          applications_sent?: number | null;
+          applications_viewed?: number | null;
+          completeness_pct?: number | null;
+          created_at?: string;
+          genuine_action_rate?: number | null;
+          id?: string;
+          invites_on_target?: number | null;
+          invites_received?: number | null;
+          off_target_hits?: number | null;
+          on_target_hits?: number | null;
+          owner_id?: string;
+          profile_updated_at?: string | null;
+          profile_views?: number | null;
+          recruiter_actions?: number | null;
+          recs_on_target_pct?: number | null;
+          responses?: number | null;
+          resume_uploaded_at?: string | null;
+          search_appearances?: number | null;
+          top_keywords?: string[] | null;
+          verdict?: string | null;
+          week_of?: string;
+        };
+        Relationships: [];
+      };
+      profile: {
+        Row: {
+          certifications: Json;
+          current_ctc: string | null;
+          education: Json;
+          email: string | null;
+          employment: Json;
+          facts: Json;
+          full_name: string | null;
+          github_url: string | null;
+          headline: string | null;
+          honest_gaps: string[];
+          id: string;
+          linkedin_url: string | null;
+          location: string | null;
+          notice_period: string | null;
+          owner_id: string;
+          phone: string | null;
+          skills: Json;
+          target_ctc: string | null;
+          updated_at: string;
+          years_experience: number | null;
+        };
+        Insert: {
+          certifications?: Json;
+          current_ctc?: string | null;
+          education?: Json;
+          email?: string | null;
+          employment?: Json;
+          facts?: Json;
+          full_name?: string | null;
+          github_url?: string | null;
+          headline?: string | null;
+          honest_gaps?: string[];
+          id?: string;
+          linkedin_url?: string | null;
+          location?: string | null;
+          notice_period?: string | null;
+          owner_id?: string;
+          phone?: string | null;
+          skills?: Json;
+          target_ctc?: string | null;
+          updated_at?: string;
+          years_experience?: number | null;
+        };
+        Update: {
+          certifications?: Json;
+          current_ctc?: string | null;
+          education?: Json;
+          email?: string | null;
+          employment?: Json;
+          facts?: Json;
+          full_name?: string | null;
+          github_url?: string | null;
+          headline?: string | null;
+          honest_gaps?: string[];
+          id?: string;
+          linkedin_url?: string | null;
+          location?: string | null;
+          notice_period?: string | null;
+          owner_id?: string;
+          phone?: string | null;
+          skills?: Json;
+          target_ctc?: string | null;
+          updated_at?: string;
+          years_experience?: number | null;
+        };
+        Relationships: [];
+      };
+      resumes: {
+        Row: {
+          content: Json;
+          generated_at: string;
+          id: string;
+          job_id: string | null;
+          keyword_coverage: Json | null;
+          label: string;
+          model: string | null;
+          owner_id: string;
+          pdf_path: string | null;
+          unsupported_claims: Json | null;
+        };
+        Insert: {
+          content: Json;
+          generated_at?: string;
+          id?: string;
+          job_id?: string | null;
+          keyword_coverage?: Json | null;
+          label: string;
+          model?: string | null;
+          owner_id?: string;
+          pdf_path?: string | null;
+          unsupported_claims?: Json | null;
+        };
+        Update: {
+          content?: Json;
+          generated_at?: string;
+          id?: string;
+          job_id?: string | null;
+          keyword_coverage?: Json | null;
+          label?: string;
+          model?: string | null;
+          owner_id?: string;
+          pdf_path?: string | null;
+          unsupported_claims?: Json | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'resumes_job_id_fkey';
+            columns: ['job_id'];
+            isOneToOne: false;
+            referencedRelation: 'jobs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      [_ in never]: never;
+    };
+    Enums: {
+      application_status:
+        'applied' | 'screening' | 'interview' | 'offer' | 'rejected' | 'withdrawn';
+      job_source: 'routine' | 'manual';
+      legit_status: 'verified' | 'probably_genuine' | 'unverified';
+      role_track: 'SE' | 'BA';
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {
+      application_status: ['applied', 'screening', 'interview', 'offer', 'rejected', 'withdrawn'],
+      job_source: ['routine', 'manual'],
+      legit_status: ['verified', 'probably_genuine', 'unverified'],
+      role_track: ['SE', 'BA'],
+    },
+  },
+} as const;
