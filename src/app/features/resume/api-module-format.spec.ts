@@ -48,7 +48,10 @@ describe('serverless function module format', () => {
   it('uses ESM syntax', () => {
     const source = readFileSync(FUNCTION_SOURCE, 'utf8');
     expect(source).toMatch(/^import .+ from /m);
-    expect(source).toMatch(/^export default /m);
+    // A named method export, not a default: Vercel reads a default export as
+    // the Node (req, res) signature and discards the Response it returns.
+    expect(source).toMatch(/^export async function POST\(/m);
+    expect(source).not.toMatch(/^export default /m);
   });
 
   it('is governed by a package.json that declares type: module', () => {
@@ -89,10 +92,10 @@ describe('serverless function module format', () => {
         copyFileSync(join(apiDir, 'package.json'), join(outDir, 'package.json'));
 
         delete process.env.ANTHROPIC_API_KEY;
-        const { default: handler } = await import(
+        const { POST } = await import(
           pathToFileURL(join(outDir, 'generate-resume.js')).href
         );
-        const response = await handler(
+        const response = await POST(
           new Request('https://example.com/api/generate-resume', {
             method: 'POST',
             body: JSON.stringify({ jobId: 'job-1' }),

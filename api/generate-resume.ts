@@ -30,11 +30,17 @@ function json(body: unknown, status: number): Response {
   });
 }
 
-export default async function handler(request: Request): Promise<Response> {
-  if (request.method !== 'POST') {
-    return json({ error: 'method_not_allowed', message: 'Use POST.' }, 405);
-  }
-
+/**
+ * Fetch-style, and exported by method name rather than as a default.
+ *
+ * Vercel reads a default export as the Node signature `(req, res) => void`
+ * and discards whatever it returns, so returning a Response from one wrote
+ * nothing and every request hung until the timeout. A named method export is
+ * the Web signature: the returned Response is the response. It is also the
+ * only one of the two that can stream, which this will need once the model
+ * call is switched on.
+ */
+export async function POST(request: Request): Promise<Response> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     // Deliberately not an error and never fake content: the UI reads this and
