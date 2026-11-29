@@ -31,7 +31,9 @@ import {
     }
     .status-offer {
       background: var(--good);
-      color: #ffffff;
+      // Not a literal white: on the dark theme's lighter green that falls to
+      // 1.94:1. --on-good carries the right label colour for each theme.
+      color: var(--on-good);
     }
     .status-rejected {
       background: var(--danger-soft);

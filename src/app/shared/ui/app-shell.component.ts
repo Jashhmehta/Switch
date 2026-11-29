@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { AuthService } from '../../core/auth/auth.service';
+import { ThemeToggleComponent } from './theme-toggle.component';
 
 interface NavItem {
   readonly path: string;
@@ -20,6 +21,7 @@ interface NavItem {
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
+    ThemeToggleComponent,
   ],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
