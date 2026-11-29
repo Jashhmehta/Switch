@@ -4,16 +4,22 @@ import {
   MODELS_BUSY_MESSAGE,
   NOT_CONFIGURED_MESSAGE,
   RATE_LIMITED_MESSAGE,
+  UNREACHABLE_MESSAGE,
   type GenerationResult,
 } from '../../features/resume/resume.model';
 
 /**
  * Thrown when generation cannot run here at all, rather than having failed.
  *
- * Three cases are the same thing from the user's side: the deployment has no
- * Gemini key (501), the function is not there to answer (404, which is what
- * `ng serve` gives, since it does not run serverless functions), or the request
- * never reached it. None of them is worth showing a status code for.
+ * Two cases are the same thing from the user's side: the deployment has no
+ * Gemini key (501), or the function is not there to answer (404, which is what
+ * `ng serve` gives, since it does not run serverless functions). Neither is
+ * worth showing a status code for.
+ *
+ * A request that never comes back is deliberately NOT one of them. Generation
+ * can legitimately run for most of a minute, so a dropped connection is a
+ * transient event, and reporting it as a missing key is both wrong and
+ * sticky: it disables the button until the page is reloaded.
  */
 export class NotConfiguredError extends Error {
   constructor(message: string) {
@@ -27,6 +33,14 @@ export class RateLimitedError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'RateLimitedError';
+  }
+}
+
+/** The request never came back. Transient, so the button stays enabled. */
+export class UnreachableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'UnreachableError';
   }
 }
 
@@ -67,9 +81,8 @@ export class ResumeGenerationService {
         body: JSON.stringify({ jobId, customInstructions }),
       });
     } catch {
-      // The request never reached the function. Nothing here can tell that
-      // apart from the function not existing.
-      throw new NotConfiguredError(NOT_CONFIGURED_MESSAGE);
+      // Timed out or dropped. Transient: the button stays enabled.
+      throw new UnreachableError(UNREACHABLE_MESSAGE);
     }
 
     if (response.status === 501 || response.status === 404) {

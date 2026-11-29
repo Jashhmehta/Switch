@@ -55,6 +55,10 @@ export const PREFERRED_MODEL = 'gemini-3.8-flash';
 /** The daily free quota, which resets. */
 export const RATE_LIMITED_MESSAGE = 'Daily free limit reached, resets tomorrow.';
 
+/** The request never came back. Transient, like a busy model. */
+export const UNREACHABLE_MESSAGE =
+  'The request to generation timed out before it came back. Try again.';
+
 /** Every model returned 503. Transient, and worth trying again soon. */
 export const MODELS_BUSY_MESSAGE =
   "Google's free tier is busy right now, try again in a few minutes.";

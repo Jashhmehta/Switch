@@ -8,6 +8,7 @@ import {
   NotConfiguredError,
   RateLimitedError,
   ResumeGenerationService,
+  UnreachableError,
 } from '../../core/services/resume-generation.service';
 import { ToastService } from '../../core/services/toast.service';
 import { valueOf } from '../../shared/list-ops';
@@ -174,7 +175,11 @@ export class ResumePanelComponent {
     } catch (cause) {
       if (cause instanceof NotConfiguredError) {
         this.notConfigured.set(true);
-      } else if (cause instanceof RateLimitedError || cause instanceof ModelsBusyError) {
+      } else if (
+        cause instanceof RateLimitedError ||
+        cause instanceof ModelsBusyError ||
+        cause instanceof UnreachableError
+      ) {
         // Both clear on their own, so the button stays enabled. Anything else
         // falls through and shows the real error rather than a friendly
         // paraphrase of it.

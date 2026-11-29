@@ -6,6 +6,7 @@ import {
   NotConfiguredError,
   RateLimitedError,
   ResumeGenerationService,
+  UnreachableError,
 } from './resume-generation.service';
 
 /** Just enough of a Supabase session for the Authorization header. */
@@ -54,11 +55,18 @@ describe('ResumeGenerationService', () => {
     );
   });
 
-  it('treats a request that never arrives the same way', async () => {
+  it('treats a dropped request as transient, not as a missing key', async () => {
+    // Generation can legitimately run for most of a minute, so a connection
+    // that times out says nothing about whether a key is configured. Calling
+    // it "not configured" is both wrong and sticky: it disables the button
+    // until the page is reloaded.
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
 
     const service = configure();
-    await expect(service.generate('job-1', '')).rejects.toBeInstanceOf(NotConfiguredError);
+    const error = await service.generate('job-1', '').catch((cause: unknown) => cause);
+    expect(error).toBeInstanceOf(UnreachableError);
+    expect(error).not.toBeInstanceOf(NotConfiguredError);
+    expect((error as Error).message).toMatch(/timed out before it came back/i);
   });
 
   it('sends the caller’s own access token, never a key', async () => {

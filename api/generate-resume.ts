@@ -35,7 +35,7 @@ const BACKOFFS_MS = [2000, 5000];
  * a long fall-through returns a real message instead of being killed
  * mid-flight, which would look like the hang we already fixed once.
  */
-const DEADLINE_MS = 45_000;
+const DEADLINE_MS = 35_000;
 
 /**
  * Per request, because Node's fetch has no default timeout. Without it a
@@ -43,7 +43,7 @@ const DEADLINE_MS = 45_000;
  * function, which looks exactly like the earlier hang and tells the user
  * nothing. One attempt is never worth more than this.
  */
-const ATTEMPT_TIMEOUT_MS = 20_000;
+const ATTEMPT_TIMEOUT_MS = 15_000;
 
 type EmploymentRow = Database['public']['Tables']['employment']['Row'];
 
