@@ -50,3 +50,5 @@ src/environments/environment.development.ts
 
 # Supabase CLI scratch
 supabase/.temp/
+.vercel
+.env*
