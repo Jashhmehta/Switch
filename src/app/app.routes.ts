@@ -5,7 +5,7 @@ export const routes: Routes = [
   {
     path: 'login',
     canActivate: [guestGuard],
-    title: 'Sign in, SWITCH',
+    title: 'Sign in',
     loadComponent: () => import('./features/auth/login.page').then((m) => m.LoginPage),
   },
   {
@@ -16,17 +16,18 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'jobs' },
       {
         path: 'jobs',
-        title: 'Jobs, SWITCH',
+        title: 'Jobs',
         loadComponent: () => import('./features/jobs/jobs-list.page').then((m) => m.JobsListPage),
       },
       {
         path: 'jobs/:id',
-        title: 'Job, SWITCH',
+        // No static title: the page sets the company name once the job has
+        // loaded, so the tab reads 'MUFG · SWITCH' rather than 'Job'.
         loadComponent: () => import('./features/jobs/job-detail.page').then((m) => m.JobDetailPage),
       },
       {
         path: 'applications',
-        title: 'Applications, SWITCH',
+        title: 'Applications',
         loadComponent: () =>
           import('./features/applications/applications.page').then((m) => m.ApplicationsPage),
       },
@@ -34,13 +35,13 @@ export const routes: Routes = [
       // Component, service and queries are intact in features/insights/.
       // {
       //   path: 'insights',
-      //   title: 'Insights, SWITCH',
+      //   title: 'Insights',
       //   loadComponent: () =>
       //     import('./features/insights/insights.page').then((m) => m.InsightsPage),
       // },
       {
         path: 'profile',
-        title: 'Profile, SWITCH',
+        title: 'Profile',
         loadComponent: () => import('./features/profile/profile.page').then((m) => m.ProfilePage),
       },
     ],

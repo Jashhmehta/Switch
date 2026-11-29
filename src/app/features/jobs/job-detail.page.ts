@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Title } from '@angular/platform-browser';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -29,6 +30,7 @@ import {
   type ApplicationDialogData,
 } from '../applications/application-dialog.component';
 import { JobsService } from '../../core/services/jobs.service';
+import { pageTitle } from '../../core/title.strategy';
 import { formatDate } from '../../core/utils/date.util';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { FieldRowComponent } from '../../shared/ui/field-row.component';
@@ -62,6 +64,7 @@ export class JobDetailPage {
   private readonly jobsService = inject(JobsService);
   private readonly applications = inject(ApplicationsService);
   private readonly dialog = inject(MatDialog);
+  private readonly title = inject(Title);
 
   /** Bound from the route parameter by withComponentInputBinding. */
   readonly id = input.required<string>();
@@ -90,7 +93,11 @@ export class JobDetailPage {
     this.loading.set(true);
     this.error.set(null);
     try {
-      this.job.set(await this.jobsService.getById(id));
+      const job = await this.jobsService.getById(id);
+      this.job.set(job);
+      // The route carries no title, so this is what the tab reads: the
+      // company, which identifies the tab, rather than the word "Job".
+      this.title.setTitle(pageTitle(job?.company));
     } catch (cause) {
       this.job.set(null);
       this.error.set(

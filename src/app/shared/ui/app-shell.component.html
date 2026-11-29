@@ -2,7 +2,10 @@
 
 <header class="app-bar">
   <div class="container bar-inner">
-    <a class="brand" routerLink="/jobs" aria-label="SWITCH, go to jobs">SWITCH</a>
+    <a class="brand" routerLink="/jobs" aria-label="SWITCH, go to jobs">
+      <app-switch-mark />
+      <span class="wordmark">SWITCH</span>
+    </a>
 
     <nav class="nav" aria-label="Main">
       @for (item of navItems; track item.path) {

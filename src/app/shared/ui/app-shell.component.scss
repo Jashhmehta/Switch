@@ -34,12 +34,20 @@
 }
 
 .brand {
-  @include type.micro;
-  font-size: 13px;
-  letter-spacing: 0.12em;
+  display: inline-flex;
+  align-items: center;
+  // The mark sits to the left of the wordmark.
+  gap: 10px;
   color: var(--accent);
   text-decoration: none;
   flex: none;
+}
+
+// Typography unchanged: the mark sits beside it, it does not restyle it.
+.wordmark {
+  @include type.micro;
+  font-size: 13px;
+  letter-spacing: 0.12em;
 }
 
 .nav {
