@@ -30,12 +30,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/applications/applications.page').then((m) => m.ApplicationsPage),
       },
-      {
-        path: 'insights',
-        title: 'Insights, SWITCH',
-        loadComponent: () =>
-          import('./features/insights/insights.page').then((m) => m.InsightsPage),
-      },
+      // TEMP 2026-11-29: Insights hidden until the screen is rebuilt.
+      // Component, service and queries are intact in features/insights/.
+      // {
+      //   path: 'insights',
+      //   title: 'Insights, SWITCH',
+      //   loadComponent: () =>
+      //     import('./features/insights/insights.page').then((m) => m.InsightsPage),
+      // },
       {
         path: 'profile',
         title: 'Profile, SWITCH',

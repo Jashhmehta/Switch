@@ -34,7 +34,9 @@ export class AppShellComponent {
   protected readonly navItems: readonly NavItem[] = [
     { path: '/jobs', label: 'Jobs' },
     { path: '/applications', label: 'Applications' },
-    { path: '/insights', label: 'Insights' },
+    // TEMP 2026-11-29: Insights hidden until the screen is rebuilt.
+    // Component, service and queries are intact in features/insights/.
+    // { path: '/insights', label: 'Insights' },
     { path: '/profile', label: 'Profile' },
   ];
 
