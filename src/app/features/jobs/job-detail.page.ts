@@ -23,7 +23,6 @@ import {
   APPLICATION_STATUS_LABELS,
   type ApplicationStatus,
 } from '../../core/models/application.model';
-import { RESUME_PHASE_B_TOOLTIP } from '../../core/models/resume.model';
 import { ApplicationsService } from '../../core/services/applications.service';
 import {
   ApplicationDialogComponent,
@@ -36,6 +35,7 @@ import { FieldRowComponent } from '../../shared/ui/field-row.component';
 import { FreshnessPillComponent } from '../../shared/ui/freshness-pill.component';
 import { ScoreBadgeComponent } from '../../shared/ui/score-badge.component';
 import { StatusChipComponent } from '../../shared/ui/status-chip.component';
+import { ResumePanelComponent } from '../resume/resume-panel.component';
 import { ScorePanelComponent } from './score-panel.component';
 
 @Component({
@@ -52,6 +52,7 @@ import { ScorePanelComponent } from './score-panel.component';
     ScoreBadgeComponent,
     StatusChipComponent,
     ScorePanelComponent,
+    ResumePanelComponent,
   ],
   templateUrl: './job-detail.page.html',
   styleUrl: './job-detail.page.scss',
@@ -69,7 +70,6 @@ export class JobDetailPage {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
 
-  protected readonly resumeTooltip = RESUME_PHASE_B_TOOLTIP;
   protected readonly savingStatus = signal(false);
 
   protected readonly statusOptions = (

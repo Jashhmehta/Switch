@@ -2,6 +2,24 @@
 @use 'tokens' as tokens;
 @use 'typography' as type;
 
+// ------------------------------------------------------------------ tokens
+// The one place the token blocks are emitted. Light on bare :root, then the
+// dark values twice: under prefers-color-scheme for System, and under an
+// explicit [data-theme="dark"] so a deliberate choice wins on a light OS too.
+:root {
+  @include tokens.light-tokens;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include tokens.dark-tokens;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include tokens.dark-tokens;
+}
+
 // ---------------------------------------------------------------- material
 // M3 theme. The palette is kept close to --accent, then the handful of
 // system variables the app actually leans on are pointed at our own tokens so
@@ -13,6 +31,9 @@ html {
       color: (
         primary: mat.$azure-palette,
         tertiary: mat.$blue-palette,
+        // Emits every M3 system variable as light-dark(), so Material follows
+        // the color-scheme our own tokens set. One theme, both schemes.
+        theme-type: color-scheme,
       ),
       typography: (
         plain-family: tokens.$font-stack,
@@ -34,7 +55,6 @@ html {
 }
 
 body {
-  color-scheme: light;
   margin: 0;
   min-height: 100%;
   background: var(--bg);

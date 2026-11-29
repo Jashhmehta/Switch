@@ -1,136 +1,88 @@
-<app-page-header title="Profile" subtitle="The stored facts that later drive resume generation">
-  @if (!loading() && !error()) {
-    <span class="save-state t-secondary">{{ saveState() }}</span>
-    <button mat-flat-button type="button" [disabled]="!dirty() || saving()" (click)="save()">
-      {{ saving() ? 'Saving' : 'Save changes' }}
-    </button>
-  }
-</app-page-header>
+<header class="sticky-header">
+  <div class="header-inner">
+    <div class="identity">
+      <h1 class="name">
+        {{ headerName() }}
+        @if (currentRole()) {
+          <span class="role">· {{ currentRole() }}</span>
+        }
+      </h1>
+      @if (headerFacts().length > 0) {
+        <p class="facts">
+          @for (fact of headerFacts(); track fact; let last = $last) {
+            <span>{{ fact }}</span>
+            @if (!last) {
+              <span class="dot" aria-hidden="true">·</span>
+            }
+          }
+        </p>
+      }
+      @if (lastUpdated()) {
+        <p class="updated">{{ lastUpdated() }}</p>
+      }
+    </div>
+  </div>
+</header>
 
 @if (loading()) {
-  <p class="t-secondary" role="status">Loading profile</p>
-  <app-skeleton [count]="3" [height]="160" />
+  <p class="loading-note" role="status">Loading your profile…</p>
+  <app-skeleton [count]="4" [height]="120" />
 } @else if (error()) {
-  <section class="card">
-    <app-empty-state icon="error_outline" [message]="error() ?? ''">
-      <button mat-stroked-button type="button" (click)="reload()">Try again</button>
-    </app-empty-state>
-  </section>
-} @else if (profile(); as p) {
-  <div class="stack">
-    <section class="card">
-      <h2 class="card-title">Who you are</h2>
-      <div class="fields">
-        <mat-form-field appearance="outline">
-          <mat-label>Full name</mat-label>
-          <input matInput [value]="p.fullName" (input)="patch({ fullName: read($event) })" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Email</mat-label>
-          <input matInput type="email" [value]="p.email" (input)="patch({ email: read($event) })" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Phone</mat-label>
-          <input matInput [value]="p.phone" (input)="patch({ phone: read($event) })" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Location</mat-label>
-          <input matInput [value]="p.location" (input)="patch({ location: read($event) })" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>LinkedIn URL</mat-label>
-          <input matInput [value]="p.linkedinUrl" (input)="patch({ linkedinUrl: read($event) })" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>GitHub URL</mat-label>
-          <input matInput [value]="p.githubUrl" (input)="patch({ githubUrl: read($event) })" />
-        </mat-form-field>
-      </div>
-
-      <mat-form-field appearance="outline" class="wide">
-        <mat-label>Headline</mat-label>
-        <input matInput [value]="p.headline" (input)="patch({ headline: read($event) })" />
-      </mat-form-field>
-    </section>
-
-    <section class="card">
-      <h2 class="card-title">Where you stand</h2>
-      <div class="fields">
-        <mat-form-field appearance="outline">
-          <mat-label>Years of experience</mat-label>
-          <input
-            matInput
-            type="number"
-            step="0.5"
-            min="0"
-            [value]="p.yearsExperience"
-            (input)="patch({ yearsExperience: readNumber($event) })"
-          />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Current CTC</mat-label>
-          <input matInput [value]="p.currentCtc" (input)="patch({ currentCtc: read($event) })" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Target CTC</mat-label>
-          <input matInput [value]="p.targetCtc" (input)="patch({ targetCtc: read($event) })" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Notice period</mat-label>
-          <input
-            matInput
-            [value]="p.noticePeriod"
-            (input)="patch({ noticePeriod: read($event) })"
-          />
-        </mat-form-field>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 class="card-title">Employment</h2>
-      <app-employment-editor
-        [entries]="p.employment"
-        (entriesChange)="patch({ employment: $event })"
+  <div class="card load-error">
+    <h2 class="card-title">Could not load the profile</h2>
+    <p class="message">{{ error() }}</p>
+    <button matButton="filled" type="button" (click)="reload()">Try again</button>
+  </div>
+} @else {
+  <div class="sections">
+    <app-profile-section title="Personal details">
+      <app-personal-details-section
+        [profile]="profile()"
+        [dirty]="profileDirty()"
+        [saving]="savingProfile()"
+        (patch)="patchProfile($event)"
+        (save)="saveProfile()"
       />
-    </section>
+    </app-profile-section>
 
-    <section class="card">
-      <h2 class="card-title">Education</h2>
-      <app-education-editor
-        [entries]="p.education"
-        (entriesChange)="patch({ education: $event })"
+    <app-profile-section title="Compensation and availability">
+      <app-availability-section
+        [profile]="profile()"
+        [dirty]="profileDirty()"
+        [saving]="savingProfile()"
+        (patch)="patchProfile($event)"
+        (save)="saveProfile()"
       />
-    </section>
+    </app-profile-section>
 
-    <section class="card">
-      <h2 class="card-title">Skills</h2>
-      <app-skills-editor [groups]="p.skills" (groupsChange)="patch({ skills: $event })" />
-    </section>
+    <app-profile-section
+      title="Experience"
+      [count]="employment().length"
+      [warning]="multipleCurrentWarning()"
+    >
+      <app-experience-section [rows]="employment()" (changed)="reload()" />
+    </app-profile-section>
 
-    <section class="card">
-      <h2 class="card-title">Facts</h2>
-      <app-facts-editor [facts]="p.facts" (factsChange)="patch({ facts: $event })" />
-    </section>
+    <app-profile-section title="Education" [count]="education().length">
+      <app-education-section [rows]="education()" (changed)="reload()" />
+    </app-profile-section>
 
-    <section class="card">
-      <h2 class="card-title">Certifications</h2>
-      <app-string-list-editor
-        [items]="p.certifications"
-        itemLabel="certification"
-        emptyMessage="No certifications recorded."
-        (itemsChange)="patch({ certifications: $event })"
+    <app-profile-section title="Skills" [count]="skills().length">
+      <app-skills-section [rows]="skills()" (changed)="reload()" />
+    </app-profile-section>
+
+    <app-profile-section title="Certifications" [count]="certifications().length">
+      <app-certifications-section [rows]="certifications()" (changed)="reload()" />
+    </app-profile-section>
+
+    <app-profile-section title="Career context">
+      <app-career-context-section
+        [content]="careerContext()"
+        [dirty]="careerContextDirty()"
+        [saving]="savingCareerContext()"
+        (contentChange)="careerContext.set($event)"
+        (save)="saveCareerContext()"
       />
-    </section>
-
-    <section class="card">
-      <h2 class="card-title">Honest gaps</h2>
-      <app-string-list-editor
-        [items]="p.honestGaps"
-        itemLabel="gap"
-        emptyMessage="No gaps recorded."
-        (itemsChange)="patch({ honestGaps: $event })"
-      />
-      <p class="hint t-secondary">{{ honestGapsHint }}</p>
-    </section>
+    </app-profile-section>
   </div>
 }

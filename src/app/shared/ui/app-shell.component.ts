@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { AuthService } from '../../core/auth/auth.service';
+import { ThemeToggleComponent } from './theme-toggle.component';
 
 interface NavItem {
   readonly path: string;
@@ -20,6 +21,7 @@ interface NavItem {
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
+    ThemeToggleComponent,
   ],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
@@ -34,7 +36,9 @@ export class AppShellComponent {
   protected readonly navItems: readonly NavItem[] = [
     { path: '/jobs', label: 'Jobs' },
     { path: '/applications', label: 'Applications' },
-    { path: '/insights', label: 'Insights' },
+    // TEMP 2026-11-29: Insights hidden until the screen is rebuilt.
+    // Component, service and queries are intact in features/insights/.
+    // { path: '/insights', label: 'Insights' },
     { path: '/profile', label: 'Profile' },
   ];
 

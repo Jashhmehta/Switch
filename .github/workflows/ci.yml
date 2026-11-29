@@ -1,0 +1,34 @@
+name: CI
+
+# Checks only. Vercel's Git integration handles deployment; a second path
+# would mean double builds.
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # Placeholders: nothing here talks to Supabase, the build only needs the
+    # values to exist. Set at job level because the env file has to be written
+    # before the test step, not just before the build.
+    env:
+      SUPABASE_URL: https://placeholder.supabase.co
+      SUPABASE_ANON_KEY: placeholder
+      PRODUCTION: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      # src/environments/ is gitignored, so a fresh checkout has none. Both
+      # `ng test` and `ng build` resolve the development configuration's
+      # fileReplacements, which name environment.development.ts, so the files
+      # have to exist before either runs. Actions sets CI=true, so set-env
+      # writes rather than keeping anything.
+      - run: node scripts/set-env.js
+      - run: npx ng lint
+      # The test builder is @angular/build:unit-test, which runs vitest under
+      # jsdom. There is no Karma, so no --browsers flag.
+      - run: npx ng test --watch=false
+      - run: npx ng build

@@ -1,6 +1,56 @@
-// Design tokens. Light theme only, but every colour is a token so a dark
-// theme stays a later, contained change.
-:root {
+// Design tokens.
+//
+// This partial emits no CSS: it only defines mixins and Sass variables, so a
+// component that reaches it through _typography.scss does not re-emit the
+// whole token block scoped to a selector that can never match :root.
+// styles.scss is the one place that includes them.
+//
+// Light values live on bare :root. The dark values are written once, as a
+// mixin, and emitted twice: under prefers-color-scheme for System, and under
+// an explicit [data-theme="dark"] so a deliberate choice wins over the OS in
+// both directions.
+//
+// Every colour the app paints with is a token, so a theme is a change here and
+// nowhere else.
+
+@mixin dark-tokens {
+  // Tells the browser to use dark form controls and scrollbars, and switches
+  // Material: its M3 system variables are emitted as light-dark() pairs, which
+  // resolve against this property.
+  color-scheme: dark;
+
+  --bg: #11151a;
+  --surface: #181d24;
+  --surface-sunk: #212831;
+  --border: #2f3842;
+  --text: #e7edf3;
+  --text-muted: #9fabb8;
+  --accent: #86b9ec;
+  --accent-soft: #1b2a3a;
+
+  // Status colours are re-picked for dark, not reused. The light amber on a
+  // dark surface is unreadable, and white on the filled green chip falls to
+  // 1.94:1, so --on-good carries the label colour rather than a literal white.
+  --good: #62cf8d;
+  --good-soft: #143022;
+  --on-good: #0e2416;
+  --info: #7fbaf0;
+  --info-soft: #152637;
+  --warn: #e4b55c;
+  --warn-soft: #342817;
+  --danger: #f28c84;
+  --danger-soft: #3a1c19;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+
+  --chart-series: #86b9ec;
+  --chart-muted: #8d99a6;
+  --chart-grid: #273039;
+}
+
+@mixin light-tokens {
+  color-scheme: light;
+
   --bg: #f6f7f9;
   --surface: #ffffff;
   --surface-sunk: #eef1f4;
@@ -12,6 +62,7 @@
 
   --good: #2c7049;
   --good-soft: #e2f0e8;
+  --on-good: #ffffff;
   --info: #2b5f94;
   --info-soft: #e4edf6;
   --warn: #8a6118;

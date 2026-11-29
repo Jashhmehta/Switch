@@ -9,6 +9,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <script>
+      // Applies the stored theme before the Angular bundle loads. Without
+      // this, a dark-theme user sees a white flash on every reload.
+      // The key and values must match src/app/core/services/theme.service.ts.
+      (function () {
+        try {
+          var choice = localStorage.getItem('switch.theme');
+          if (choice === 'light' || choice === 'dark') {
+            document.documentElement.setAttribute('data-theme', choice);
+          }
+        } catch (e) {
+          // No storage: System is the default, and needs no attribute.
+        }
+      })();
+    </script>
   </head>
   <body>
     <app-root></app-root>

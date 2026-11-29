@@ -134,15 +134,7 @@
           {{ j.isApplied ? 'Edit application' : 'Mark as applied' }}
         </button>
 
-        <button
-          mat-stroked-button
-          type="button"
-          class="action"
-          disabled
-          [matTooltip]="resumeTooltip"
-        >
-          Generate tailored resume
-        </button>
+        <app-resume-panel [jobId]="j.id" [company]="j.company" [roleTitle]="j.roleTitle" />
       </section>
     </aside>
   </div>
