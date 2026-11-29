@@ -1,15 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { supabase } from '../supabase/supabase.client';
 import type { Database } from '../supabase/database.types';
-import { emptyProfile, type Profile } from '../models/profile.model';
-import {
-  readCertifications,
-  readEducation,
-  readEmployment,
-  readFacts,
-  readSkills,
-  writeSkills,
-} from '../models/profile.parse';
+import { emptyProfile, orNull, type Profile } from '../models/profile.model';
 import { ToastService } from './toast.service';
 
 type ProfileRow = Database['public']['Tables']['profile']['Row'];
@@ -24,23 +16,14 @@ function mapProfile(row: ProfileRow): Profile {
     linkedinUrl: row.linkedin_url ?? '',
     githubUrl: row.github_url ?? '',
     headline: row.headline ?? '',
-    yearsExperience: row.years_experience,
     currentCtc: row.current_ctc ?? '',
     targetCtc: row.target_ctc ?? '',
     noticePeriod: row.notice_period ?? '',
-    facts: readFacts(row.facts),
-    employment: readEmployment(row.employment),
-    education: readEducation(row.education),
-    skills: readSkills(row.skills),
-    certifications: readCertifications(row.certifications),
-    honestGaps: row.honest_gaps,
+    noticePeriodDays: row.notice_period_days,
+    openToRelocate: row.open_to_relocate,
+    preferredLocations: row.preferred_locations ?? [],
+    updatedAt: row.updated_at,
   };
-}
-
-/** Empty text is stored as null rather than as an empty string. */
-function orNull(value: string): string | null {
-  const trimmed = value.trim();
-  return trimmed.length === 0 ? null : trimmed;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -73,16 +56,14 @@ export class ProfileService {
       linkedin_url: orNull(profile.linkedinUrl),
       github_url: orNull(profile.githubUrl),
       headline: orNull(profile.headline),
-      years_experience: profile.yearsExperience,
       current_ctc: orNull(profile.currentCtc),
       target_ctc: orNull(profile.targetCtc),
       notice_period: orNull(profile.noticePeriod),
-      facts: profile.facts,
-      employment: profile.employment,
-      education: profile.education,
-      skills: writeSkills(profile.skills),
-      certifications: profile.certifications,
-      honest_gaps: profile.honestGaps,
+      notice_period_days: profile.noticePeriodDays,
+      open_to_relocate: profile.openToRelocate,
+      preferred_locations:
+        profile.preferredLocations.length > 0 ? profile.preferredLocations : null,
+      updated_at: new Date().toISOString(),
     };
 
     // owner_id defaults to auth.uid() on insert, so it is never sent.

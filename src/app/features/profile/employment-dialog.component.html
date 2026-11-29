@@ -1,0 +1,109 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit role' : 'Add role' }}</h2>
+
+<mat-dialog-content>
+  <form class="form" (submit)="$event.preventDefault()">
+    <mat-form-field appearance="outline">
+      <mat-label>Title</mat-label>
+      <input
+        matInput
+        required
+        [value]="title()"
+        (input)="title.set(read($event))"
+        autocomplete="off"
+      />
+      @if (titleError()) {
+        <mat-error>{{ titleError() }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Company</mat-label>
+      <input
+        matInput
+        required
+        [value]="company()"
+        (input)="company.set(read($event))"
+        autocomplete="off"
+      />
+      @if (companyError()) {
+        <mat-error>{{ companyError() }}</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="pair">
+      <mat-form-field appearance="outline">
+        <mat-label>Employment type</mat-label>
+        <mat-select [value]="employmentType()" (valueChange)="employmentType.set($event)">
+          @for (option of employmentTypes; track option) {
+            <mat-option [value]="option">{{ option }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Work mode</mat-label>
+        <mat-select [value]="workMode()" (valueChange)="workMode.set($event)">
+          <mat-option [value]="''">Not stated</mat-option>
+          @for (option of workModes; track option) {
+            <mat-option [value]="option">{{ option }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Location</mat-label>
+      <input
+        matInput
+        [value]="location()"
+        (input)="location.set(read($event))"
+        autocomplete="off"
+      />
+    </mat-form-field>
+
+    <app-month-year-select label="Start" [(value)]="startDate" [error]="startError()" />
+
+    <mat-checkbox [checked]="isCurrent()" (change)="onCurrentChange($event.checked)">
+      Currently working here
+    </mat-checkbox>
+
+    <app-month-year-select
+      label="End"
+      [(value)]="endDate"
+      [disabled]="isCurrent()"
+      [error]="endError()"
+    />
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <textarea
+        matInput
+        rows="7"
+        [value]="description()"
+        (input)="description.set(read($event))"
+        [placeholder]="descriptionPlaceholder"
+      ></textarea>
+    </mat-form-field>
+
+    <div class="flag">
+      <mat-checkbox
+        [checked]="countsTowardExperience()"
+        (change)="countsTowardExperience.set($event.checked)"
+      >
+        Counts toward total experience
+      </mat-checkbox>
+      <p class="hint">{{ experienceFlagHint }}</p>
+    </div>
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton type="button" (click)="cancel()">Cancel</button>
+  <button matButton="filled" type="button" [disabled]="saving()" (click)="save()">
+    {{ saving() ? 'Saving…' : 'Save' }}
+  </button>
+</mat-dialog-actions>

@@ -97,6 +97,156 @@ export type Database = {
           },
         ]
       }
+      career_context: {
+        Row: {
+          content: string
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          content?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      certifications: {
+        Row: {
+          created_at: string
+          credential_id: string | null
+          credential_url: string | null
+          expires_on: string | null
+          id: string
+          issued_on: string | null
+          issuer: string | null
+          name: string
+          owner_id: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          credential_id?: string | null
+          credential_url?: string | null
+          expires_on?: string | null
+          id?: string
+          issued_on?: string | null
+          issuer?: string | null
+          name: string
+          owner_id?: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          credential_id?: string | null
+          credential_url?: string | null
+          expires_on?: string | null
+          id?: string
+          issued_on?: string | null
+          issuer?: string | null
+          name?: string
+          owner_id?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      education: {
+        Row: {
+          created_at: string
+          degree: string | null
+          end_year: number | null
+          field: string | null
+          grade: string | null
+          id: string
+          institution: string
+          owner_id: string
+          sort_order: number
+          start_year: number | null
+        }
+        Insert: {
+          created_at?: string
+          degree?: string | null
+          end_year?: number | null
+          field?: string | null
+          grade?: string | null
+          id?: string
+          institution: string
+          owner_id?: string
+          sort_order?: number
+          start_year?: number | null
+        }
+        Update: {
+          created_at?: string
+          degree?: string | null
+          end_year?: number | null
+          field?: string | null
+          grade?: string | null
+          id?: string
+          institution?: string
+          owner_id?: string
+          sort_order?: number
+          start_year?: number | null
+        }
+        Relationships: []
+      }
+      employment: {
+        Row: {
+          company: string
+          counts_toward_experience: boolean
+          created_at: string
+          description: string | null
+          employment_type: string | null
+          end_date: string | null
+          id: string
+          is_current: boolean
+          location: string | null
+          owner_id: string
+          sort_order: number
+          start_date: string
+          title: string
+          updated_at: string
+          work_mode: string | null
+        }
+        Insert: {
+          company: string
+          counts_toward_experience?: boolean
+          created_at?: string
+          description?: string | null
+          employment_type?: string | null
+          end_date?: string | null
+          id?: string
+          is_current?: boolean
+          location?: string | null
+          owner_id?: string
+          sort_order?: number
+          start_date: string
+          title: string
+          updated_at?: string
+          work_mode?: string | null
+        }
+        Update: {
+          company?: string
+          counts_toward_experience?: boolean
+          created_at?: string
+          description?: string | null
+          employment_type?: string | null
+          end_date?: string | null
+          id?: string
+          is_current?: boolean
+          location?: string | null
+          owner_id?: string
+          sort_order?: number
+          start_date?: string
+          title?: string
+          updated_at?: string
+          work_mode?: string | null
+        }
+        Relationships: []
+      }
       events: {
         Row: {
           at: string
@@ -380,70 +530,58 @@ export type Database = {
       }
       profile: {
         Row: {
-          certifications: Json
           current_ctc: string | null
-          education: Json
           email: string | null
-          employment: Json
-          facts: Json
           full_name: string | null
           github_url: string | null
           headline: string | null
-          honest_gaps: string[]
           id: string
           linkedin_url: string | null
           location: string | null
           notice_period: string | null
+          notice_period_days: number | null
+          open_to_relocate: boolean
           owner_id: string
           phone: string | null
-          skills: Json
+          preferred_locations: string[] | null
           target_ctc: string | null
           updated_at: string
-          years_experience: number | null
         }
         Insert: {
-          certifications?: Json
           current_ctc?: string | null
-          education?: Json
           email?: string | null
-          employment?: Json
-          facts?: Json
           full_name?: string | null
           github_url?: string | null
           headline?: string | null
-          honest_gaps?: string[]
           id?: string
           linkedin_url?: string | null
           location?: string | null
           notice_period?: string | null
+          notice_period_days?: number | null
+          open_to_relocate?: boolean
           owner_id?: string
           phone?: string | null
-          skills?: Json
+          preferred_locations?: string[] | null
           target_ctc?: string | null
           updated_at?: string
-          years_experience?: number | null
         }
         Update: {
-          certifications?: Json
           current_ctc?: string | null
-          education?: Json
           email?: string | null
-          employment?: Json
-          facts?: Json
           full_name?: string | null
           github_url?: string | null
           headline?: string | null
-          honest_gaps?: string[]
           id?: string
           linkedin_url?: string | null
           location?: string | null
           notice_period?: string | null
+          notice_period_days?: number | null
+          open_to_relocate?: boolean
           owner_id?: string
           phone?: string | null
-          skills?: Json
+          preferred_locations?: string[] | null
           target_ctc?: string | null
           updated_at?: string
-          years_experience?: number | null
         }
         Relationships: []
       }
@@ -507,6 +645,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      skills: {
+        Row: {
+          category: string | null
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          proficiency: string | null
+          sort_order: number
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          owner_id?: string
+          proficiency?: string | null
+          sort_order?: number
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          proficiency?: string | null
+          sort_order?: number
+        }
+        Relationships: []
       }
     }
     Views: {

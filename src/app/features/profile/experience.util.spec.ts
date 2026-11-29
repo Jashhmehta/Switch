@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  calculateExperience,
-  formatExperience,
-  type ExperienceSpan,
-} from './experience.util';
+import { calculateExperience, formatExperience, type ExperienceSpan } from './experience.util';
 
 /** Fixed so the suite does not change answer with the calendar. */
 const TODAY = new Date(2026, 10, 15); // 15 Nov 2026
@@ -24,10 +20,7 @@ function span(
 
 describe('calculateExperience', () => {
   it('counts a current role from its start to today', () => {
-    const result = calculateExperience(
-      [span('2025-11-01', null, { isCurrent: true })],
-      TODAY,
-    );
+    const result = calculateExperience([span('2025-11-01', null, { isCurrent: true })], TODAY);
     expect(result).toEqual({ years: 1, months: 0, totalMonths: 12 });
   });
 

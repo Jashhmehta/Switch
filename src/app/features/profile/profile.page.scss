@@ -1,18 +1,74 @@
-.fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--space-1) var(--space-3);
+// Sticky so the computed experience figure stays visible while editing the
+// rows that produce it.
+.sticky-header {
+  position: sticky;
+  top: var(--app-bar-h);
+  z-index: 5;
+  margin: calc(var(--space-5) * -1) calc(var(--gutter) * -1) var(--space-5);
+  padding: var(--space-4) var(--gutter);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
 }
 
-.fields mat-form-field,
-.wide {
-  width: 100%;
+.header-inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
 }
 
-.save-state {
-  white-space: nowrap;
+.name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
-.hint {
-  margin: var(--space-3) 0 0;
+.role {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.dot {
+  color: var(--border);
+}
+
+.updated {
+  margin: var(--space-1) 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.loading-note {
+  margin: 0 0 var(--space-4);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.load-error .message {
+  margin: 0 0 var(--space-4);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 480px) {
+  .name {
+    font-size: 17px;
+  }
+  .role {
+    display: block;
+  }
 }
