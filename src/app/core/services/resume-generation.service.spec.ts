@@ -34,17 +34,15 @@ describe('ResumeGenerationService', () => {
   it('reports a missing API key as NotConfiguredError, not a failure', async () => {
     vi.stubGlobal(
       'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(
-          new Response(
-            JSON.stringify({
-              error: 'not_configured',
-              message: 'No Anthropic API key is configured.',
-            }),
-            { status: 501, headers: { 'content-type': 'application/json' } },
-          ),
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            error: 'not_configured',
+            message: 'No Anthropic API key is configured.',
+          }),
+          { status: 501, headers: { 'content-type': 'application/json' } },
         ),
+      ),
     );
 
     const service = configure();

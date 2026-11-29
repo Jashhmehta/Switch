@@ -1,0 +1,28 @@
+name: CI
+
+# Checks only. Vercel's Git integration handles deployment; a second path
+# would mean double builds.
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx ng lint
+      # The test builder is @angular/build:unit-test, which runs vitest under
+      # jsdom. There is no Karma, so no --browsers flag.
+      - run: npx ng test --watch=false
+      # npm run, not npx: the prebuild script writes src/environments/, which
+      # is gitignored and so does not exist in a fresh checkout. npx skips
+      # lifecycle scripts, and the build would fail on the missing module.
+      - run: npm run build
+        env:
+          SUPABASE_URL: https://placeholder.supabase.co
+          SUPABASE_ANON_KEY: placeholder
+          PRODUCTION: 'true'

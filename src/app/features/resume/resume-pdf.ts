@@ -15,12 +15,12 @@ import type { ResumeJson } from './resume.model';
  *   which many parsers discard before they start.
  */
 
-const SECTION_HEADINGS = ['Experience', 'Education', 'Skills', 'Certifications'] as const;
+type SectionHeading = 'Experience' | 'Education' | 'Skills' | 'Certifications';
 
 /** An em dash would break a NEVER rule, so the range uses an en dash. */
 const RANGE_SEPARATOR = ' – ';
 
-function heading(text: (typeof SECTION_HEADINGS)[number]): Content {
+function heading(text: SectionHeading): Content {
   return { text, style: 'sectionHeading' };
 }
 
