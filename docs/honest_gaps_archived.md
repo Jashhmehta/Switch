@@ -22,7 +22,7 @@ Paste them into the career context editor if that is where they belong.
 - No BFSI, insurance or healthcare domain specialisation
 
 Six are already encoded in the NEVER block of
-`src/app/features/resume/generation-rules.ts`. These six are not, and exist
+`api/generation-rules.ts`. These six are not, and exist
 nowhere else in the codebase:
 
 - No formal Agile or Scrum methodology experience

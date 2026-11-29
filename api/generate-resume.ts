@@ -1,5 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
-import { GENERATION_RULES } from '../src/app/features/resume/generation-rules';
+// Explicit .js extension, and inside api/: under ESM, Node resolves relative
+// specifiers literally, and Vercel transpiles this directory file by file
+// rather than bundling it, so anything reached outside api/ is simply not
+// there at runtime.
+import { GENERATION_RULES } from './generation-rules.js';
+// Type-only, so it is erased before Node ever sees it. That is why the
+// deployed error named generation-rules and not this line.
 import type { Database } from '../src/app/core/supabase/database.types';
 
 export const maxDuration = 60;

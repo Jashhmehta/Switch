@@ -56,26 +56,42 @@ describe('serverless function module format', () => {
   });
 
   it('loads and answers 501 on a runtime that will not guess the module type', () => {
+    // Transpiled file by file into a mirror of api/, NOT bundled. Vercel does
+    // not bundle this directory, so bundling here would quietly inline every
+    // relative import and hide the two faults that actually broke production:
+    // a specifier reaching outside api/, and one missing its .js extension.
+    // Both show up as ERR_MODULE_NOT_FOUND only when the files stay separate.
     const script = `
       import { build } from 'esbuild';
-      import { mkdtempSync, rmSync } from 'node:fs';
+      import { copyFileSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
       import { join } from 'node:path';
       import { pathToFileURL } from 'node:url';
 
-      const outDir = mkdtempSync(join(${JSON.stringify(API_DIR)}, '__fn-'));
-      const out = join(outDir, 'handler.js');
+      const apiDir = ${JSON.stringify(API_DIR)};
+      // Inside the project, so bare specifiers resolve from node_modules the
+      // way they do from /var/task on the deployment.
+      const outDir = mkdtempSync(join(apiDir, '__fn-'));
       try {
+        const sources = readdirSync(apiDir)
+          .filter((f) => f.endsWith('.ts'))
+          .map((f) => join(apiDir, f));
+
         await build({
-          entryPoints: [${JSON.stringify(FUNCTION_SOURCE)}],
-          outfile: out,
+          entryPoints: sources,
+          outdir: outDir,
           format: 'esm',
           platform: 'node',
           target: 'node20',
-          bundle: true,
-          external: ['@supabase/supabase-js'],
+          bundle: false,
         });
+        // The package.json that tells Node how to parse the output travels
+        // with it, exactly as it does into the deployment.
+        copyFileSync(join(apiDir, 'package.json'), join(outDir, 'package.json'));
+
         delete process.env.ANTHROPIC_API_KEY;
-        const { default: handler } = await import(pathToFileURL(out).href);
+        const { default: handler } = await import(
+          pathToFileURL(join(outDir, 'generate-resume.js')).href
+        );
         const response = await handler(
           new Request('https://example.com/api/generate-resume', {
             method: 'POST',
@@ -101,4 +117,19 @@ describe('serverless function module format', () => {
       body: { error: 'not_configured', message: 'No Anthropic API key is configured.' },
     });
   }, 60000);
+
+  it('keeps every relative import inside api/, with an explicit extension', () => {
+    const source = readFileSync(FUNCTION_SOURCE, 'utf8');
+    // Type-only imports are erased before Node sees them, so they are exempt.
+    const runtimeImports = [...source.matchAll(/^import\s+(?!type\s)[^;]*?from\s+'([^']+)'/gm)].map(
+      (match) => match[1],
+    );
+
+    expect(runtimeImports.length).toBeGreaterThan(0);
+    for (const specifier of runtimeImports) {
+      if (!specifier.startsWith('.')) continue; // a package, resolved from node_modules
+      expect(specifier, `${specifier} must stay inside api/`).not.toMatch(/\.\.\//);
+      expect(specifier, `${specifier} needs an explicit extension`).toMatch(/\.js$/);
+    }
+  });
 });
