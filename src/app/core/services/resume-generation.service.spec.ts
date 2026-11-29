@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../auth/auth.service';
-import { NotConfiguredError, ResumeGenerationService } from './resume-generation.service';
+import {
+  NotConfiguredError,
+  RateLimitedError,
+  ResumeGenerationService,
+} from './resume-generation.service';
 
 /** Just enough of a Supabase session for the Authorization header. */
 const SESSION = { access_token: 'test-token' };
@@ -11,18 +15,6 @@ function configure(): ResumeGenerationService {
     providers: [{ provide: AuthService, useValue: { session: () => SESSION } }],
   });
   return TestBed.inject(ResumeGenerationService);
-}
-
-function sseStream(chunks: string[]): ReadableStream<Uint8Array> {
-  const encoder = new TextEncoder();
-  return new ReadableStream({
-    start(controller) {
-      for (const chunk of chunks) {
-        controller.enqueue(encoder.encode(chunk));
-      }
-      controller.close();
-    },
-  });
 }
 
 afterEach(() => {
@@ -57,7 +49,7 @@ describe('ResumeGenerationService', () => {
 
     const service = configure();
     await expect(service.generate('job-1', '')).rejects.toThrow(
-      /runs on the deployed app and needs an Anthropic API key/,
+      /runs on the deployed app and needs a Gemini API key/,
     );
   });
 
@@ -82,29 +74,21 @@ describe('ResumeGenerationService', () => {
     expect(JSON.stringify(init.body)).toContain('lead with the demos');
   });
 
-  it('assembles the result from the event stream', async () => {
-    const payload = JSON.stringify({
+  it('returns the parsed result', async () => {
+    const payload = {
       resume: { contact: { name: 'Jash Mehta' } },
       coverage: { matched: ['SQL'], notMatched: [] },
       warnings: [],
-    });
-    // Split mid-value, and across a chunk boundary mid-line, which is what a
-    // real stream does.
-    const half = Math.floor(payload.length / 2);
-    const events = [
-      `data: ${JSON.stringify({ type: 'content_block_delta', delta: { type: 'text_delta', text: payload.slice(0, half) } })}\n`,
-      `data: ${JSON.stringify({ type: 'content_block_delta', delta: { type: 'text_delta', text: payload.slice(half) } })}\n`,
-      'data: [DONE]\n',
-    ];
-    const split = events.join('');
-
+      violations: [],
+    };
     vi.stubGlobal(
       'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(
-          new Response(sseStream([split.slice(0, 40), split.slice(40)]), { status: 200 }),
-        ),
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify(payload), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      ),
     );
 
     const service = configure();
@@ -113,14 +97,37 @@ describe('ResumeGenerationService', () => {
     expect(result.coverage.matched).toEqual(['SQL']);
   });
 
-  it('refuses output that is not readable JSON rather than downloading it', async () => {
-    const events = `data: ${JSON.stringify({ type: 'content_block_delta', delta: { text: 'Sorry, I cannot do that.' } })}\n`;
+  it('carries rule violations through to the caller', async () => {
+    const payload = {
+      resume: { contact: { name: 'Jash Mehta' } },
+      coverage: { matched: [], notMatched: [] },
+      warnings: [],
+      violations: [{ rule: 5, message: 'Invented skill: "Kubernetes"' }],
+    };
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(new Response(sseStream([events]), { status: 200 })),
+      vi.fn().mockResolvedValue(new Response(JSON.stringify(payload), { status: 200 })),
     );
 
     const service = configure();
-    await expect(service.generate('job-1', '')).rejects.toThrow(/readable JSON/);
+    const result = await service.generate('job-1', '');
+    expect(result.violations).toEqual([{ rule: 5, message: 'Invented skill: "Kubernetes"' }]);
+  });
+
+  it('reports a rate limit as retryable, not as a missing key', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response(JSON.stringify({ error: 'rate_limited' }), { status: 429 }),
+        ),
+    );
+
+    const service = configure();
+    const error = await service.generate('job-1', '').catch((cause: unknown) => cause);
+    expect(error).toBeInstanceOf(RateLimitedError);
+    expect(error).not.toBeInstanceOf(NotConfiguredError);
+    expect((error as Error).message).toMatch(/rate limit reached, try again shortly/i);
   });
 });

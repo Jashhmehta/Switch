@@ -117,7 +117,7 @@ describe('serverless function module format', () => {
 
     expect(JSON.parse(output)).toEqual({
       status: 501,
-      body: { error: 'not_configured', message: 'No Anthropic API key is configured.' },
+      body: { error: 'not_configured', message: 'No Gemini API key is configured.' },
     });
   }, 60000);
 

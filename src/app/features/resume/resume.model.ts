@@ -26,7 +26,22 @@ export interface GenerationResult {
   resume: ResumeJson;
   coverage: { matched: string[]; notMatched: { keyword: string; reason: string }[] };
   warnings: string[];
+  /**
+   * Rule violations still present after the retry, from the nine checks in
+   * docs/RESUME_REFERENCE_EXAMPLES.md. Empty when the output is clean. The
+   * resume still renders: seeing what to fix by hand beats discovering it
+   * after sending.
+   */
+  violations?: RuleViolation[];
 }
+
+export interface RuleViolation {
+  rule: number;
+  message: string;
+}
+
+/** Shown when the free tier's rate limit is hit. */
+export const RATE_LIMITED_MESSAGE = 'Gemini rate limit reached, try again shortly.';
 
 /** What the function returns when no API key is configured. */
 export interface NotConfigured {
@@ -35,4 +50,4 @@ export interface NotConfigured {
 }
 
 export const NOT_CONFIGURED_MESSAGE =
-  'Resume generation runs on the deployed app and needs an Anthropic API key.';
+  'Resume generation runs on the deployed app and needs a Gemini API key.';

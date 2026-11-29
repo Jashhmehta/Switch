@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import {
   NotConfiguredError,
+  RateLimitedError,
   ResumeGenerationService,
 } from '../../core/services/resume-generation.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -47,6 +48,28 @@ import { NOT_CONFIGURED_MESSAGE, type GenerationResult } from './resume.model';
     }
 
     @if (result(); as generated) {
+      @if (generated.violations?.length) {
+        <div class="violations" role="alert">
+          <h3 class="violations-title">
+            <mat-icon aria-hidden="true">report</mat-icon>
+            Check this before you send it
+          </h3>
+          <p class="violations-note">
+            The resume downloaded, but it still breaks
+            {{ generated.violations!.length === 1 ? 'a rule' : 'rules' }} after a retry. Fix
+            {{ generated.violations!.length === 1 ? 'this' : 'these' }} by hand.
+          </p>
+          <ul class="violation-list">
+            @for (violation of generated.violations; track violation.message) {
+              <li>
+                <span class="rule-tag">Rule {{ violation.rule }}</span>
+                {{ violation.message }}
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
       <div class="coverage">
         <h3 class="coverage-title">Keyword coverage</h3>
 
@@ -131,6 +154,9 @@ export class ResumePanelComponent {
     } catch (cause) {
       if (cause instanceof NotConfiguredError) {
         this.notConfigured.set(true);
+      } else if (cause instanceof RateLimitedError) {
+        // The quota resets, so the button stays enabled.
+        this.error.set(cause.message);
       } else {
         this.error.set(cause instanceof Error ? cause.message : 'Could not generate the resume.');
       }
