@@ -37,7 +37,11 @@
               "includePaths": [
                 "src/styles"
               ]
-            }
+            },
+            "allowedCommonJsDependencies": [
+              "pdfmake/build/pdfmake",
+              "pdfmake/build/vfs_fonts.js"
+            ]
           },
           "configurations": {
             "production": {
