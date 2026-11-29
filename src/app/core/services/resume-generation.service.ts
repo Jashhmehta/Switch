@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
 import {
+  MODELS_BUSY_MESSAGE,
   NOT_CONFIGURED_MESSAGE,
   RATE_LIMITED_MESSAGE,
   type GenerationResult,
@@ -21,11 +22,22 @@ export class NotConfiguredError extends Error {
   }
 }
 
-/** The free tier's quota, which resets. Worth retrying, unlike the above. */
+/** The daily free quota, which resets. Worth retrying, unlike the above. */
 export class RateLimitedError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'RateLimitedError';
+  }
+}
+
+/**
+ * Every model came back 503 after its retries. Distinct from the quota: this
+ * one clears in minutes, so it must not read as "come back tomorrow".
+ */
+export class ModelsBusyError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ModelsBusyError';
   }
 }
 
@@ -66,6 +78,10 @@ export class ResumeGenerationService {
 
     if (response.status === 429) {
       throw new RateLimitedError(RATE_LIMITED_MESSAGE);
+    }
+
+    if (response.status === 503) {
+      throw new ModelsBusyError(MODELS_BUSY_MESSAGE);
     }
 
     if (!response.ok) {

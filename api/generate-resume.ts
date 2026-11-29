@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { candidateModels, modelEndpoint } from './gemini-models.js';
 import { GENERATION_RULES } from './generation-rules.js';
 import { REFERENCE_EXAMPLES } from './reference-examples.js';
 import { RESUME_RESPONSE_SCHEMA, type GenerationResult } from './resume.model.js';
@@ -21,9 +22,20 @@ export const maxDuration = 60;
  * client.
  */
 
-/** Stable on the models page, and the one the API reference's own example uses. */
-const MODEL = 'gemini-3.8-flash';
-const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+/**
+ * Google's free tier returns 503 UNAVAILABLE under load often enough that a
+ * single hardcoded model is not a working design. Each model is retried twice
+ * with a short backoff, then the next one is tried, and only when every model
+ * has been exhausted does this report failure.
+ */
+const BACKOFFS_MS = [2000, 5000];
+
+/**
+ * The function's own ceiling is 60s. Stop starting new attempts near that, so
+ * a long fall-through returns a real message instead of being killed
+ * mid-flight, which would look like the hang we already fixed once.
+ */
+const DEADLINE_MS = 45_000;
 
 type EmploymentRow = Database['public']['Tables']['employment']['Row'];
 
@@ -83,17 +95,31 @@ function requestBodies(system: string, user: string): Record<string, unknown>[] 
   ];
 }
 
+/** Why an attempt failed, which decides what the user is told. */
+type FailureKind = 'busy' | 'rate_limited' | 'other';
+
 interface GeminiCall {
   text?: string;
-  rateLimited?: boolean;
+  model?: string;
+  failure?: FailureKind;
   error?: string;
 }
 
-async function callGemini(apiKey: string, system: string, user: string): Promise<GeminiCall> {
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** One request to one model. No retries, no fall-through. */
+async function callOnce(
+  apiKey: string,
+  model: string,
+  system: string,
+  user: string,
+): Promise<GeminiCall> {
   let lastError = 'The model call failed.';
 
   for (const body of requestBodies(system, user)) {
-    const response = await fetch(ENDPOINT, {
+    const response = await fetch(modelEndpoint(model), {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -103,9 +129,8 @@ async function callGemini(apiKey: string, system: string, user: string): Promise
       body: JSON.stringify(body),
     });
 
-    if (response.status === 429) {
-      return { rateLimited: true };
-    }
+    if (response.status === 429) return { failure: 'rate_limited' };
+    if (response.status === 503) return { failure: 'busy' };
 
     if (response.status === 400) {
       // Likely the other request shape. Keep the message and try it.
@@ -115,6 +140,7 @@ async function callGemini(apiKey: string, system: string, user: string): Promise
 
     if (!response.ok) {
       return {
+        failure: 'other',
         error: `Gemini returned ${response.status}: ${await response.text().catch(() => '')}`,
       };
     }
@@ -126,22 +152,69 @@ async function callGemini(apiKey: string, system: string, user: string): Promise
 
     const blocked = payload.promptFeedback?.blockReason;
     if (blocked) {
-      return { error: `The model declined to answer (${blocked}).` };
+      return { failure: 'other', error: `The model declined to answer (${blocked}).` };
     }
 
     const candidate = payload.candidates?.[0];
     if (candidate?.finishReason === 'MAX_TOKENS') {
-      return { error: 'The model ran out of output tokens, so the resume is incomplete.' };
+      return {
+        failure: 'other',
+        error: 'The model ran out of output tokens, so the resume is incomplete.',
+      };
     }
 
     const text = candidate?.content?.parts?.map((part) => part.text ?? '').join('') ?? '';
     if (text.trim().length === 0) {
-      return { error: 'The model returned nothing.' };
+      return { failure: 'other', error: 'The model returned nothing.' };
     }
-    return { text };
+    return { text, model };
   }
 
-  return { error: `Gemini rejected both documented request shapes. Last response: ${lastError}` };
+  return {
+    failure: 'other',
+    error: `Gemini rejected both documented request shapes. Last response: ${lastError}`,
+  };
+}
+
+/**
+ * Each model twice with a backoff, then the next model. A transient 503 is
+ * usually over within seconds, so retrying the strongest model beats dropping
+ * straight to a weaker one; falling through only happens once it is clear the
+ * model is not coming back.
+ */
+async function callGemini(
+  apiKey: string,
+  system: string,
+  user: string,
+  startedAt: number,
+): Promise<GeminiCall> {
+  const models = await candidateModels(apiKey);
+  let lastFailure: FailureKind = 'other';
+  let lastError = 'No model was reachable.';
+
+  for (const model of models) {
+    for (let attempt = 0; attempt <= BACKOFFS_MS.length; attempt++) {
+      if (Date.now() - startedAt > DEADLINE_MS) {
+        return { failure: lastFailure, error: lastError };
+      }
+
+      const call = await callOnce(apiKey, model, system, user);
+      if (call.text) return call;
+
+      lastFailure = call.failure ?? 'other';
+      lastError = call.error ?? lastError;
+
+      // Only transient failures are worth waiting for.
+      const transient = lastFailure === 'busy' || lastFailure === 'rate_limited';
+      if (!transient) break;
+
+      const backoff = BACKOFFS_MS[attempt];
+      if (backoff === undefined) break;
+      await sleep(backoff);
+    }
+  }
+
+  return { failure: lastFailure, error: lastError };
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -257,8 +330,10 @@ export async function POST(request: Request): Promise<Response> {
   // One generation, validated; one retry with the violations appended; then
   // render anyway and let the coverage panel show what is still wrong, which
   // is better than silently shipping it or refusing to produce anything.
+  const startedAt = Date.now();
   let violations: Violation[] = [];
   let result: GenerationResult | null = null;
+  let usedModel = '';
   let feedback = '';
 
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -266,18 +341,25 @@ export async function POST(request: Request): Promise<Response> {
       apiKey,
       system,
       feedback ? `${user_prompt}\n\n${feedback}` : user_prompt,
+      startedAt,
     );
 
-    if (call.rateLimited) {
-      return json(
-        {
-          error: 'rate_limited',
-          message: 'Gemini rate limit reached, try again shortly.',
-        },
-        429,
-      );
-    }
-    if (call.error || !call.text) {
+    if (!call.text) {
+      if (call.failure === 'rate_limited') {
+        return json(
+          { error: 'rate_limited', message: 'Daily free limit reached, resets tomorrow.' },
+          429,
+        );
+      }
+      if (call.failure === 'busy') {
+        return json(
+          {
+            error: 'models_busy',
+            message: "Google's free tier is busy right now, try again in a few minutes.",
+          },
+          503,
+        );
+      }
       return json({ error: 'upstream_error', message: call.error ?? 'No output.' }, 502);
     }
 
@@ -295,14 +377,19 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     result = parsed;
+    usedModel = call.model ?? '';
     violations = validateResume(parsed.resume, facts);
     if (violations.length === 0) break;
     feedback = violationsAsFeedback(violations);
+
+    // A second pass would run past the function's ceiling. Ship what there is,
+    // with the violations attached, rather than returning nothing.
+    if (Date.now() - startedAt > DEADLINE_MS) break;
   }
 
   if (!result) {
     return json({ error: 'upstream_error', message: 'No output.' }, 502);
   }
 
-  return json({ ...result, violations } satisfies GenerationResult, 200);
+  return json({ ...result, violations, model: usedModel } satisfies GenerationResult, 200);
 }

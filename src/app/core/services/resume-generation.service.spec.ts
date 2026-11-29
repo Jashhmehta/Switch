@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../auth/auth.service';
 import {
+  ModelsBusyError,
   NotConfiguredError,
   RateLimitedError,
   ResumeGenerationService,
@@ -128,6 +129,39 @@ describe('ResumeGenerationService', () => {
     const error = await service.generate('job-1', '').catch((cause: unknown) => cause);
     expect(error).toBeInstanceOf(RateLimitedError);
     expect(error).not.toBeInstanceOf(NotConfiguredError);
-    expect((error as Error).message).toMatch(/rate limit reached, try again shortly/i);
+    expect((error as Error).message).toMatch(/daily free limit reached, resets tomorrow/i);
+  });
+
+  it('tells busy apart from out of quota', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(new Response(JSON.stringify({ error: 'models_busy' }), { status: 503 })),
+    );
+
+    const service = configure();
+    const error = await service.generate('job-1', '').catch((cause: unknown) => cause);
+    expect(error).toBeInstanceOf(ModelsBusyError);
+    expect(error).not.toBeInstanceOf(RateLimitedError);
+    // Minutes, not tomorrow. Telling these apart is the whole point.
+    expect((error as Error).message).toMatch(/busy right now, try again in a few minutes/i);
+  });
+
+  it('shows the real error for anything else', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ message: 'The model declined to answer (SAFETY).' }), {
+          status: 502,
+        }),
+      ),
+    );
+
+    const service = configure();
+    const error = await service.generate('job-1', '').catch((cause: unknown) => cause);
+    expect((error as Error).message).toBe('The model declined to answer (SAFETY).');
+    expect(error).not.toBeInstanceOf(ModelsBusyError);
+    expect(error).not.toBeInstanceOf(RateLimitedError);
   });
 });

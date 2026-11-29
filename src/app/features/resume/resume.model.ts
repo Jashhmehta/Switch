@@ -33,6 +33,12 @@ export interface GenerationResult {
    * after sending.
    */
   violations?: RuleViolation[];
+  /**
+   * Which Gemini model actually produced this. The strongest is tried first,
+   * so a different name here means the preferred model was unavailable and
+   * the output may be weaker.
+   */
+  model?: string;
 }
 
 export interface RuleViolation {
@@ -40,8 +46,18 @@ export interface RuleViolation {
   message: string;
 }
 
-/** Shown when the free tier's rate limit is hit. */
-export const RATE_LIMITED_MESSAGE = 'Gemini rate limit reached, try again shortly.';
+/**
+ * The model tried first. Only used to tell the user when a weaker fallback
+ * produced their resume; the real list is discovered from Google at runtime.
+ */
+export const PREFERRED_MODEL = 'gemini-3.8-flash';
+
+/** The daily free quota, which resets. */
+export const RATE_LIMITED_MESSAGE = 'Daily free limit reached, resets tomorrow.';
+
+/** Every model returned 503. Transient, and worth trying again soon. */
+export const MODELS_BUSY_MESSAGE =
+  "Google's free tier is busy right now, try again in a few minutes.";
 
 /** What the function returns when no API key is configured. */
 export interface NotConfigured {

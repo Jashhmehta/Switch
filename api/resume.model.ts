@@ -37,6 +37,8 @@ export interface GenerationResult {
   warnings: string[];
   /** Rule violations left after the retry. Empty when the output is clean. */
   violations?: { rule: number; message: string }[];
+  /** Which model produced this. A fallback model may be weaker. */
+  model?: string;
 }
 
 /**
