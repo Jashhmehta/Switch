@@ -9,6 +9,9 @@
 
 const API_ROOT = 'https://generativelanguage.googleapis.com/v1beta';
 
+/** Discovery is a convenience; it never gets to be the slow part. */
+const LIST_TIMEOUT_MS = 5000;
+
 /**
  * Documented names, strongest first, used only when ListModels is unreachable.
  * From the models page, all marked stable at the time of writing.
@@ -59,6 +62,9 @@ export async function candidateModels(apiKey: string): Promise<string[]> {
   try {
     const response = await fetch(`${API_ROOT}/models`, {
       headers: { 'x-goog-api-key': apiKey },
+      // Node's fetch has no default timeout. Without this, a connection
+      // Google never closes hangs the whole function.
+      signal: AbortSignal.timeout(LIST_TIMEOUT_MS),
     });
     if (!response.ok) {
       return FALLBACK_MODELS;

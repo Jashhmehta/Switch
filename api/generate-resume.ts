@@ -37,6 +37,14 @@ const BACKOFFS_MS = [2000, 5000];
  */
 const DEADLINE_MS = 45_000;
 
+/**
+ * Per request, because Node's fetch has no default timeout. Without it a
+ * connection the other end never closes hangs until the platform kills the
+ * function, which looks exactly like the earlier hang and tells the user
+ * nothing. One attempt is never worth more than this.
+ */
+const ATTEMPT_TIMEOUT_MS = 20_000;
+
 type EmploymentRow = Database['public']['Tables']['employment']['Row'];
 
 interface RequestBody {
@@ -115,19 +123,32 @@ async function callOnce(
   model: string,
   system: string,
   user: string,
+  budgetMs: number,
 ): Promise<GeminiCall> {
   let lastError = 'The model call failed.';
 
   for (const body of requestBodies(system, user)) {
-    const response = await fetch(modelEndpoint(model), {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        // A header, not ?key=, so the key never lands in a URL or a log line.
-        'x-goog-api-key': apiKey,
-      },
-      body: JSON.stringify(body),
-    });
+    let response: Response;
+    try {
+      response = await fetch(modelEndpoint(model), {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          // A header, not ?key=, so the key never lands in a URL or a log line.
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(Math.max(1000, Math.min(ATTEMPT_TIMEOUT_MS, budgetMs))),
+      });
+    } catch (cause) {
+      // A timeout or a dropped connection. Transient, like a 503, so the
+      // retry and fall-through treat it the same way.
+      const timedOut = cause instanceof Error && cause.name === 'TimeoutError';
+      return {
+        failure: 'busy',
+        error: timedOut ? `${model} did not respond in time.` : `${model} could not be reached.`,
+      };
+    }
 
     if (response.status === 429) return { failure: 'rate_limited' };
     if (response.status === 503) return { failure: 'busy' };
@@ -198,7 +219,8 @@ async function callGemini(
         return { failure: lastFailure, error: lastError };
       }
 
-      const call = await callOnce(apiKey, model, system, user);
+      const remaining = DEADLINE_MS - (Date.now() - startedAt);
+      const call = await callOnce(apiKey, model, system, user, remaining);
       if (call.text) return call;
 
       lastFailure = call.failure ?? 'other';
