@@ -198,10 +198,14 @@ async function callOnce(
 }
 
 /**
- * Each model twice with a backoff, then the next model. A transient 503 is
- * usually over within seconds, so retrying the strongest model beats dropping
- * straight to a weaker one; falling through only happens once it is clear the
- * model is not coming back.
+ * Every model once, then every model again with a backoff.
+ *
+ * The obvious order, retrying one model twice before moving on, does not
+ * work against a fixed time budget: the retries on the first model eat the
+ * whole budget and the other models are never reached, which is the opposite
+ * of falling through. Breadth first guarantees every model is tried before
+ * any time is spent waiting, and the second pass gives a model that was
+ * briefly busy its retry.
  */
 async function callGemini(
   apiKey: string,
@@ -213,27 +217,33 @@ async function callGemini(
   let lastFailure: FailureKind = 'other';
   let lastError = 'No model was reachable.';
 
-  for (const model of models) {
-    for (let attempt = 0; attempt <= BACKOFFS_MS.length; attempt++) {
-      if (Date.now() - startedAt > DEADLINE_MS) {
-        return { failure: lastFailure, error: lastError };
-      }
+  for (let round = 0; round <= BACKOFFS_MS.length; round++) {
+    // A pause before each retry round, not between individual models.
+    if (round > 0) {
+      const backoff = BACKOFFS_MS[round - 1];
+      if (backoff === undefined) break;
+      if (Date.now() - startedAt + backoff > DEADLINE_MS) break;
+      await sleep(backoff);
+    }
 
+    let anyTransient = false;
+
+    for (const model of models) {
       const remaining = DEADLINE_MS - (Date.now() - startedAt);
+      if (remaining <= 0) return { failure: lastFailure, error: lastError };
+
       const call = await callOnce(apiKey, model, system, user, remaining);
       if (call.text) return call;
 
       lastFailure = call.failure ?? 'other';
       lastError = call.error ?? lastError;
-
-      // Only transient failures are worth waiting for.
-      const transient = lastFailure === 'busy' || lastFailure === 'rate_limited';
-      if (!transient) break;
-
-      const backoff = BACKOFFS_MS[attempt];
-      if (backoff === undefined) break;
-      await sleep(backoff);
+      if (lastFailure === 'busy' || lastFailure === 'rate_limited') {
+        anyTransient = true;
+      }
     }
+
+    // Every model failed for a reason that will not change on a retry.
+    if (!anyTransient) break;
   }
 
   return { failure: lastFailure, error: lastError };
