@@ -49,6 +49,25 @@ describe('ResumeGenerationService', () => {
     await expect(service.generate('job-1', '')).rejects.toBeInstanceOf(NotConfiguredError);
   });
 
+  it.each([
+    ['a missing function on localhost', 404],
+    ['a deployment with no key', 501],
+  ])('treats %s the same way', async (_label, status) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status })));
+
+    const service = configure();
+    await expect(service.generate('job-1', '')).rejects.toThrow(
+      /runs on the deployed app and needs an Anthropic API key/,
+    );
+  });
+
+  it('treats a request that never arrives the same way', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+
+    const service = configure();
+    await expect(service.generate('job-1', '')).rejects.toBeInstanceOf(NotConfiguredError);
+  });
+
   it('sends the caller’s own access token, never a key', async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 501 }));
     vi.stubGlobal('fetch', fetchMock);

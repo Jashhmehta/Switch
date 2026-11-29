@@ -1,8 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
-import type { GenerationResult } from '../../features/resume/resume.model';
+import { NOT_CONFIGURED_MESSAGE, type GenerationResult } from '../../features/resume/resume.model';
 
-/** Thrown when the deployment has no Anthropic API key. Not a failure. */
+/**
+ * Thrown when generation cannot run here at all, rather than having failed.
+ *
+ * Three cases are the same thing from the user's side: the deployment has no
+ * Anthropic key (501), the function is not there to answer (404, which is what
+ * `ng serve` gives, since it does not run serverless functions), or the request
+ * never reached it. None of them is worth showing a status code for.
+ */
 export class NotConfiguredError extends Error {
   constructor(message: string) {
     super(message);
@@ -30,18 +37,24 @@ export class ResumeGenerationService {
       throw new Error('You are signed out. Sign in and try again.');
     }
 
-    const response = await fetch('/api/generate-resume', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        authorization: `Bearer ${session.access_token}`,
-      },
-      body: JSON.stringify({ jobId, customInstructions }),
-    });
+    let response: Response;
+    try {
+      response = await fetch('/api/generate-resume', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ jobId, customInstructions }),
+      });
+    } catch {
+      // The request never reached the function. Nothing here can tell that
+      // apart from the function not existing.
+      throw new NotConfiguredError(NOT_CONFIGURED_MESSAGE);
+    }
 
-    if (response.status === 501) {
-      const body = (await response.json().catch(() => null)) as { message?: string } | null;
-      throw new NotConfiguredError(body?.message ?? 'No Anthropic API key is configured.');
+    if (response.status === 501 || response.status === 404) {
+      throw new NotConfiguredError(NOT_CONFIGURED_MESSAGE);
     }
 
     if (!response.ok || !response.body) {

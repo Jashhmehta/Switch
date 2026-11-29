@@ -35,4 +35,4 @@ export interface NotConfigured {
 }
 
 export const NOT_CONFIGURED_MESSAGE =
-  'Resume generation needs an Anthropic API key. Add ANTHROPIC_API_KEY in Vercel to switch this on.';
+  'Resume generation runs on the deployed app and needs an Anthropic API key.';
