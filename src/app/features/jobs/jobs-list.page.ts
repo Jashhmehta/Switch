@@ -7,8 +7,10 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
 import {
   filtersFromParams,
   isDefaultFilters,
@@ -16,15 +18,19 @@ import {
 } from '../../core/models/job-filters.params';
 import { DEFAULT_JOB_FILTERS, type Job, type JobFilters } from '../../core/models/job.model';
 import { JobsService } from '../../core/services/jobs.service';
+import { ToastService } from '../../core/services/toast.service';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { JobCardComponent } from './job-card.component';
 import { JobFiltersComponent } from './job-filters.component';
+import { AddJobDialogComponent } from './add-job-dialog.component';
 
 @Component({
   selector: 'app-jobs-list-page',
   imports: [
+    RouterLink,
     MatButtonModule,
+    MatIconModule,
     PageHeaderComponent,
     JobFiltersComponent,
     JobCardComponent,
@@ -38,6 +44,8 @@ export class JobsListPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly jobsService = inject(JobsService);
+  private readonly dialog = inject(MatDialog);
+  private readonly toast = inject(ToastService);
 
   /** The URL is the source of truth for the filter bar. */
   protected readonly filters = computed<JobFilters>(() => filtersFromParams(this.queryParams()));
@@ -47,11 +55,20 @@ export class JobsListPage {
   });
 
   protected readonly jobs = signal<Job[]>([]);
+  /** Dismissed jobs under the same filters, so "8 hidden" means these eight. */
+  protected readonly hidden = signal<Job[]>([]);
+  protected readonly showHidden = signal(false);
+  protected readonly restoring = signal(false);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly skeletons = [0, 1, 2, 3, 4, 5];
 
   protected readonly isDefault = computed(() => isDefaultFilters(this.filters()));
+
+  protected readonly hiddenLine = computed(() => {
+    const count = this.hidden().length;
+    return `${count} hidden`;
+  });
 
   protected readonly countLine = computed(() => {
     const all = this.jobs();
@@ -75,9 +92,17 @@ export class JobsListPage {
     this.loading.set(true);
     this.error.set(null);
     try {
-      this.jobs.set(await this.jobsService.list(filters));
+      // Both lists in one round trip's worth of waiting, so the count and the
+      // list can never disagree about what the filters mean.
+      const [visible, dismissed] = await Promise.all([
+        this.jobsService.list(filters),
+        this.jobsService.listDismissed(filters),
+      ]);
+      this.jobs.set(visible);
+      this.hidden.set(dismissed);
     } catch (cause) {
       this.jobs.set([]);
+      this.hidden.set([]);
       this.error.set(
         cause instanceof Error
           ? cause.message
@@ -107,5 +132,37 @@ export class JobsListPage {
 
   protected reload(): void {
     this.reloadToken.update((n) => n + 1);
+  }
+
+  protected async restore(job: Job): Promise<void> {
+    this.restoring.set(true);
+    try {
+      await this.jobsService.restore(job.id);
+      this.toast.info(`${job.company} is back in the list.`);
+      this.reload();
+    } catch {
+      // Already surfaced through the toast.
+    } finally {
+      this.restoring.set(false);
+    }
+  }
+
+  protected openAddJob(): void {
+    const ref = this.dialog.open(AddJobDialogComponent, {
+      autoFocus: 'first-tabbable',
+      maxHeight: '90vh',
+    });
+
+    ref.afterClosed().subscribe((result) => {
+      if (!result) return;
+      if (result.isDuplicate) {
+        // The user chose to open the job they already had rather than add a
+        // second copy of it.
+        void this.router.navigate(['/jobs', result.jobId]);
+        return;
+      }
+      this.toast.info('Job added, and recorded in Applications.');
+      this.reload();
+    });
   }
 }

@@ -102,3 +102,29 @@
   width: 100%;
   margin-bottom: calc(var(--space-2) * -1);
 }
+
+// One click to dismiss; the caret is the only route to a reason.
+.split-action {
+  display: flex;
+}
+
+.split-main {
+  flex: 1;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.split-caret {
+  flex: none;
+  min-width: 40px !important;
+  padding: 0 !important;
+  margin-left: -1px;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+.dismissed-note {
+  margin: var(--space-2) 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}

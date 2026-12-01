@@ -12,6 +12,17 @@ export class ToastService {
     this.snackBar.open(message, 'Dismiss', { duration: 4000 });
   }
 
+  /**
+   * A toast whose action does something, for an operation worth taking back.
+   * Longer-lived than a plain one: an undo the user never sees is no undo.
+   */
+  action(message: string, label: string, run: () => void): void {
+    this.snackBar
+      .open(message, label, { duration: 8000 })
+      .onAction()
+      .subscribe(() => run());
+  }
+
   error(message: string): void {
     this.snackBar.open(message, 'Dismiss', {
       duration: 8000,

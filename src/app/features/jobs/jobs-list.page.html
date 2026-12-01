@@ -1,4 +1,9 @@
-<app-page-header title="Jobs" subtitle="Everything the sweeps captured" />
+<app-page-header title="Jobs" subtitle="Everything the sweeps captured">
+  <button matButton="filled" type="button" (click)="openAddJob()">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    Add job
+  </button>
+</app-page-header>
 
 <app-job-filters [filters]="filters()" (filtersChange)="applyFilters($event)" />
 
@@ -30,4 +35,37 @@
       <app-job-card [job]="job" />
     }
   </div>
+}
+
+@if (!loading() && hidden().length > 0) {
+  <section class="hidden-block">
+    <button type="button" class="hidden-toggle" (click)="showHidden.set(!showHidden())">
+      <mat-icon aria-hidden="true">{{ showHidden() ? 'expand_more' : 'chevron_right' }}</mat-icon>
+      {{ hiddenLine() }}
+    </button>
+
+    @if (showHidden()) {
+      <ul class="hidden-list">
+        @for (job of hidden(); track job.id) {
+          <li class="hidden-row">
+            <a class="hidden-link" [routerLink]="['/jobs', job.id]">
+              <span class="hidden-company">{{ job.company }}</span>
+              <span class="hidden-role">{{ job.roleTitle }}</span>
+              @if (job.dismissedReason) {
+                <span class="hidden-reason">{{ job.dismissedReason }}</span>
+              }
+            </a>
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="restoring()"
+              (click)="restore(job)"
+            >
+              Restore
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
 }

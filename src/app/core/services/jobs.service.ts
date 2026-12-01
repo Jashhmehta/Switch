@@ -55,6 +55,9 @@ export function mapJob(row: VJobRow): Job {
     applicationStatus: row.application_status,
     appliedAt: row.applied_at,
     daysSincePosted: row.days_since_posted,
+    dismissedAt: row.dismissed_at,
+    dismissedReason: row.dismissed_reason,
+    addedByUser: row.added_by_user,
   };
 }
 
@@ -75,8 +78,12 @@ function sanitiseSearch(term: string): string {
 export class JobsService {
   private readonly toast = inject(ToastService);
 
-  /** Reads v_jobs with the filter bar applied. */
-  async list(filters: JobFilters): Promise<Job[]> {
+  /**
+   * Everything the filter bar asks for, except whether a job is dismissed.
+   * Shared so the visible list and the hidden one cannot drift apart: a count
+   * of "8 hidden" has to mean eight of the jobs you are actually looking at.
+   */
+  private filtered(filters: JobFilters) {
     let query = supabase.from('v_jobs').select('*');
 
     if (filters.track !== 'all') {
@@ -135,11 +142,54 @@ export class JobsService {
         break;
     }
 
-    const { data, error } = await query.returns<VJobRow[]>();
+    return query;
+  }
+
+  /** The list proper: dismissed jobs are left out. */
+  async list(filters: JobFilters): Promise<Job[]> {
+    const { data, error } = await this.filtered(filters)
+      .is('dismissed_at', null)
+      .returns<VJobRow[]>();
     if (error) {
       throw new Error(this.toast.fromError('Could not load jobs', error));
     }
     return (data ?? []).map(mapJob);
+  }
+
+  /** The same filters, but only what has been dismissed. */
+  async listDismissed(filters: JobFilters): Promise<Job[]> {
+    const { data, error } = await this.filtered(filters)
+      .not('dismissed_at', 'is', null)
+      .returns<VJobRow[]>();
+    if (error) {
+      throw new Error(this.toast.fromError('Could not load hidden jobs', error));
+    }
+    return (data ?? []).map(mapJob);
+  }
+
+  /**
+   * Hides a job without deleting it. The reason is optional and is only ever
+   * offered after the fact, so it can never stand in the way.
+   */
+  async dismiss(id: string, reason: string | null): Promise<void> {
+    const { error } = await supabase
+      .from('jobs')
+      .update({ dismissed_at: new Date().toISOString(), dismissed_reason: reason })
+      .eq('id', id);
+    if (error) {
+      throw new Error(this.toast.fromError('Could not hide this job', error));
+    }
+  }
+
+  /** Undo. Clears the reason too, so a restored job carries no stale note. */
+  async restore(id: string): Promise<void> {
+    const { error } = await supabase
+      .from('jobs')
+      .update({ dismissed_at: null, dismissed_reason: null })
+      .eq('id', id);
+    if (error) {
+      throw new Error(this.toast.fromError('Could not restore this job', error));
+    }
   }
 
   async getById(id: string): Promise<Job | null> {

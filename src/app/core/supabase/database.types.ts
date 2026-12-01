@@ -32,6 +32,7 @@ export type Database = {
           status: Database["public"]["Enums"]["application_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           applied_at?: string
           created_at?: string
@@ -103,6 +104,7 @@ export type Database = {
           owner_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           owner_id?: string
@@ -128,6 +130,7 @@ export type Database = {
           owner_id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           credential_id?: string | null
@@ -167,6 +170,7 @@ export type Database = {
           sort_order: number
           start_year: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           degree?: string | null
@@ -211,6 +215,7 @@ export type Database = {
           updated_at: string
           work_mode: string | null
         }
+        ComputedFields: never
         Insert: {
           company: string
           counts_toward_experience?: boolean
@@ -256,6 +261,7 @@ export type Database = {
           payload: Json | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           at?: string
           id?: number
@@ -307,6 +313,7 @@ export type Database = {
           keyword: string
           owner_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -353,6 +360,7 @@ export type Database = {
       }
       jobs: {
         Row: {
+          added_by_user: boolean
           applicant_count: number | null
           apply_link: string | null
           captured_at: string
@@ -360,6 +368,8 @@ export type Database = {
           company_type: string | null
           confidence_score: number | null
           created_at: string
+          dismissed_at: string | null
+          dismissed_reason: string | null
           experience_required: string | null
           gaps: string | null
           id: string
@@ -385,7 +395,9 @@ export type Database = {
           why_fit: string | null
           work_mode: string | null
         }
+        ComputedFields: never
         Insert: {
+          added_by_user?: boolean
           applicant_count?: number | null
           apply_link?: string | null
           captured_at?: string
@@ -393,6 +405,8 @@ export type Database = {
           company_type?: string | null
           confidence_score?: number | null
           created_at?: string
+          dismissed_at?: string | null
+          dismissed_reason?: string | null
           experience_required?: string | null
           gaps?: string | null
           id?: string
@@ -419,6 +433,7 @@ export type Database = {
           work_mode?: string | null
         }
         Update: {
+          added_by_user?: boolean
           applicant_count?: number | null
           apply_link?: string | null
           captured_at?: string
@@ -426,6 +441,8 @@ export type Database = {
           company_type?: string | null
           confidence_score?: number | null
           created_at?: string
+          dismissed_at?: string | null
+          dismissed_reason?: string | null
           experience_required?: string | null
           gaps?: string | null
           id?: string
@@ -478,6 +495,7 @@ export type Database = {
           verdict: string | null
           week_of: string
         }
+        ComputedFields: never
         Insert: {
           appearances_period?: string | null
           applications_sent?: number | null
@@ -547,6 +565,7 @@ export type Database = {
           target_ctc: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           current_ctc?: string | null
           email?: string | null
@@ -587,7 +606,7 @@ export type Database = {
       }
       resumes: {
         Row: {
-          content: Json
+          content: NonNullable<Json>
           generated_at: string
           id: string
           job_id: string | null
@@ -598,8 +617,9 @@ export type Database = {
           pdf_path: string | null
           unsupported_claims: Json | null
         }
+        ComputedFields: never
         Insert: {
-          content: Json
+          content: NonNullable<Json>
           generated_at?: string
           id?: string
           job_id?: string | null
@@ -611,7 +631,7 @@ export type Database = {
           unsupported_claims?: Json | null
         }
         Update: {
-          content?: Json
+          content?: NonNullable<Json>
           generated_at?: string
           id?: string
           job_id?: string | null
@@ -656,6 +676,7 @@ export type Database = {
           proficiency: string | null
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -721,6 +742,7 @@ export type Database = {
           why_fit: string | null
           work_mode: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "applications_resume_id_fkey"
@@ -739,10 +761,12 @@ export type Database = {
           occurrences: number | null
           se_count: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_jobs: {
         Row: {
+          added_by_user: boolean | null
           application_id: string | null
           application_status:
             | Database["public"]["Enums"]["application_status"]
@@ -755,6 +779,8 @@ export type Database = {
           confidence_score: number | null
           created_at: string | null
           days_since_posted: number | null
+          dismissed_at: string | null
+          dismissed_reason: string | null
           experience_required: string | null
           gaps: string | null
           id: string | null
@@ -783,6 +809,7 @@ export type Database = {
           why_fit: string | null
           work_mode: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "applications_resume_id_fkey"
@@ -803,11 +830,38 @@ export type Database = {
           source: Database["public"]["Enums"]["job_source"] | null
           source_site: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
     Functions: {
-      [_ in never]: never
+      add_manual_job: {
+        Args: {
+          p_applied_at: string
+          p_apply_link?: string
+          p_company: string
+          p_experience_required?: string
+          p_jd_requirements?: string
+          p_jd_responsibilities?: string
+          p_location?: string
+          p_notes?: string
+          p_posted_at?: string
+          p_recruiter_email?: string
+          p_recruiter_name?: string
+          p_role_title: string
+          p_role_track: Database["public"]["Enums"]["role_track"]
+          p_salary_range?: string
+          p_source_site: string
+          p_status: Database["public"]["Enums"]["application_status"]
+          p_work_mode?: string
+        }
+        Returns: {
+          existing_source: string
+          existing_source_site: string
+          is_duplicate: boolean
+          job_id: string
+        }[]
+      }
     }
     Enums: {
       application_status:

@@ -40,6 +40,11 @@ export interface Job {
   legit: LegitStatus | null;
   legitNote: string | null;
   isActive: boolean;
+  /** Set when the user said they are not interested. Null means visible. */
+  dismissedAt: string | null;
+  dismissedReason: string | null;
+  /** True for a job the user entered rather than a sweep capturing it. */
+  addedByUser: boolean;
   // from v_jobs
   isApplied: boolean;
   applicationId: string | null;
@@ -89,3 +94,91 @@ export const DEFAULT_JOB_FILTERS: JobFilters = {
   search: '',
   sort: 'posted',
 };
+
+// --------------------------------------------------------------- dismissing
+
+/**
+ * Offered after dismissing, never before: picking a reason must not stand
+ * between the user and getting a job out of the list.
+ */
+export const DISMISS_REASONS = [
+  'Not relevant',
+  'Too senior',
+  'Too junior',
+  'Location',
+  'Pay',
+  'Company',
+  'Other',
+] as const;
+
+export type DismissReason = (typeof DISMISS_REASONS)[number];
+
+// ------------------------------------------------------------- manual entry
+
+/** Where a job the user entered came from. Stored in source_site. */
+export const MANUAL_SOURCE_SITES = [
+  'Naukri',
+  'LinkedIn',
+  'Referral',
+  'Recruiter email',
+  'Company site',
+  'Other',
+] as const;
+
+export type ManualSourceSite = (typeof MANUAL_SOURCE_SITES)[number];
+
+export const WORK_MODES = ['On-site', 'Hybrid', 'Remote'] as const;
+
+/** What the add-job form collects. Everything past the first block is optional. */
+export interface ManualJobInput {
+  company: string;
+  roleTitle: string;
+  roleTrack: RoleTrack;
+  sourceSite: string;
+  appliedAt: string;
+  status: ApplicationStatus;
+  location: string;
+  workMode: string;
+  experienceRequired: string;
+  salaryRange: string;
+  postedAt: string | null;
+  applyLink: string;
+  jdResponsibilities: string;
+  jdRequirements: string;
+  recruiterName: string;
+  recruiterEmail: string;
+  notes: string;
+}
+
+/**
+ * What add_manual_job returns. A duplicate is an answer, not an error: the
+ * job already exists and the user is offered the one they already have.
+ */
+export interface ManualJobResult {
+  jobId: string;
+  isDuplicate: boolean;
+  existingSource: string | null;
+  existingSourceSite: string | null;
+}
+
+export function emptyManualJob(today: string): ManualJobInput {
+  return {
+    company: '',
+    roleTitle: '',
+    roleTrack: 'SE',
+    sourceSite: 'Naukri',
+    appliedAt: today,
+    status: 'applied',
+    location: '',
+    workMode: '',
+    experienceRequired: '',
+    salaryRange: '',
+    postedAt: null,
+    applyLink: '',
+    jdResponsibilities: '',
+    jdRequirements: '',
+    recruiterName: '',
+    recruiterEmail: '',
+    notes: '',
+  };
+}

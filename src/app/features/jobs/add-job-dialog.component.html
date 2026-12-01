@@ -1,0 +1,219 @@
+<h2 mat-dialog-title>Add a job you applied to</h2>
+
+<mat-dialog-content>
+  <form class="form" (submit)="$event.preventDefault()">
+    <p class="intro">
+      For a job that reached you outside the sweeps. It is saved with no confidence score, because
+      nothing scored it.
+    </p>
+
+    <div class="pair">
+      <mat-form-field appearance="outline">
+        <mat-label>Company</mat-label>
+        <input
+          matInput
+          required
+          [value]="form().company"
+          (input)="patch({ company: read($event) })"
+          autocomplete="off"
+        />
+        @if (companyError()) {
+          <mat-error>{{ companyError() }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Role title</mat-label>
+        <input
+          matInput
+          required
+          [value]="form().roleTitle"
+          (input)="patch({ roleTitle: read($event) })"
+          autocomplete="off"
+        />
+        @if (roleError()) {
+          <mat-error>{{ roleError() }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="pair">
+      <mat-form-field appearance="outline">
+        <mat-label>Role track</mat-label>
+        <mat-select [value]="form().roleTrack" (valueChange)="patch({ roleTrack: $event })">
+          @for (option of trackOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Where it came from</mat-label>
+        <mat-select [value]="form().sourceSite" (valueChange)="patch({ sourceSite: $event })">
+          @for (site of sourceSites; track site) {
+            <mat-option [value]="site">{{ site }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="pair">
+      <mat-form-field appearance="outline">
+        <mat-label>Applied on</mat-label>
+        <input
+          matInput
+          [matDatepicker]="appliedPicker"
+          [value]="appliedDate()"
+          (dateChange)="onAppliedDate($event.value)"
+        />
+        <mat-datepicker-toggle matIconSuffix [for]="appliedPicker" />
+        <mat-datepicker #appliedPicker />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Status</mat-label>
+        <mat-select [value]="form().status" (valueChange)="patch({ status: $event })">
+          @for (option of statusOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <details class="optional">
+      <summary>Everything else, all optional</summary>
+
+      <div class="pair">
+        <mat-form-field appearance="outline">
+          <mat-label>Location</mat-label>
+          <input matInput [value]="form().location" (input)="patch({ location: read($event) })" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Work mode</mat-label>
+          <mat-select [value]="form().workMode" (valueChange)="patch({ workMode: $event })">
+            <mat-option [value]="''">Not stated</mat-option>
+            @for (mode of workModes; track mode) {
+              <mat-option [value]="mode">{{ mode }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="pair">
+        <mat-form-field appearance="outline">
+          <mat-label>Experience required</mat-label>
+          <input
+            matInput
+            [value]="form().experienceRequired"
+            (input)="patch({ experienceRequired: read($event) })"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Salary range</mat-label>
+          <input
+            matInput
+            [value]="form().salaryRange"
+            (input)="patch({ salaryRange: read($event) })"
+          />
+        </mat-form-field>
+      </div>
+
+      <div class="pair">
+        <mat-form-field appearance="outline">
+          <mat-label>Posted on</mat-label>
+          <input
+            matInput
+            [matDatepicker]="postedPicker"
+            [value]="postedDate()"
+            (dateChange)="onPostedDate($event.value)"
+          />
+          <mat-datepicker-toggle matIconSuffix [for]="postedPicker" />
+          <mat-datepicker #postedPicker />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Apply link</mat-label>
+          <input
+            matInput
+            type="url"
+            [value]="form().applyLink"
+            (input)="patch({ applyLink: read($event) })"
+          />
+        </mat-form-field>
+      </div>
+
+      <div class="pair">
+        <mat-form-field appearance="outline">
+          <mat-label>Recruiter name</mat-label>
+          <input
+            matInput
+            [value]="form().recruiterName"
+            (input)="patch({ recruiterName: read($event) })"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Recruiter email</mat-label>
+          <input
+            matInput
+            type="email"
+            [value]="form().recruiterEmail"
+            (input)="patch({ recruiterEmail: read($event) })"
+          />
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Responsibilities</mat-label>
+        <textarea
+          matInput
+          rows="4"
+          [value]="form().jdResponsibilities"
+          (input)="patch({ jdResponsibilities: read($event) })"
+        ></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Requirements</mat-label>
+        <textarea
+          matInput
+          rows="4"
+          [value]="form().jdRequirements"
+          (input)="patch({ jdRequirements: read($event) })"
+        ></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Notes</mat-label>
+        <textarea
+          matInput
+          rows="3"
+          [value]="form().notes"
+          (input)="patch({ notes: read($event) })"
+        ></textarea>
+      </mat-form-field>
+    </details>
+
+    @if (duplicateMessage(); as message) {
+      <div class="duplicate" role="status">
+        <p class="duplicate-text">{{ message }}</p>
+        <button matButton="filled" type="button" (click)="openExisting()">
+          Open it and mark applied
+        </button>
+      </div>
+    }
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton type="button" (click)="cancel()">Cancel</button>
+  <button matButton="filled" type="button" [disabled]="saving()" (click)="save()">
+    {{ saving() ? 'Saving…' : 'Add job' }}
+  </button>
+</mat-dialog-actions>

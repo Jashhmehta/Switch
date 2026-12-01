@@ -134,6 +134,50 @@
           {{ j.isApplied ? 'Edit application' : 'Mark as applied' }}
         </button>
 
+        @if (j.dismissedAt) {
+          <button
+            mat-stroked-button
+            type="button"
+            class="action"
+            [disabled]="dismissing()"
+            (click)="restore(j)"
+          >
+            Restore to list
+          </button>
+          <p class="dismissed-note">
+            Hidden{{ j.dismissedReason ? ': ' + j.dismissedReason : '' }}
+          </p>
+        } @else {
+          <!-- One click to dismiss with no reason. The caret is the only way
+               to attach one, so choosing never blocks getting rid of a job. -->
+          <div class="split-action">
+            <button
+              mat-stroked-button
+              type="button"
+              class="split-main"
+              [disabled]="dismissing()"
+              (click)="dismiss(j, null)"
+            >
+              Not interested
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              class="split-caret"
+              aria-label="Not interested, with a reason"
+              [matMenuTriggerFor]="reasonMenu"
+              [disabled]="dismissing()"
+            >
+              <mat-icon>arrow_drop_down</mat-icon>
+            </button>
+          </div>
+          <mat-menu #reasonMenu="matMenu">
+            @for (reason of dismissReasons; track reason) {
+              <button mat-menu-item type="button" (click)="dismiss(j, reason)">{{ reason }}</button>
+            }
+          </mat-menu>
+        }
+
         <app-resume-panel [jobId]="j.id" [company]="j.company" [roleTitle]="j.roleTitle" />
       </section>
     </aside>

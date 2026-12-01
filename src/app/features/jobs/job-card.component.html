@@ -20,7 +20,11 @@
   <span class="footer">
     <app-score-badge [score]="job().confidenceScore" [breakdown]="job().scoreBreakdown" />
     <app-freshness-pill [postedAt]="job().postedAt" />
-    <span class="source t-micro">{{ sourceLabel() }}</span>
+    @if (job().addedByUser) {
+      <span class="added-chip t-micro">Added manually</span>
+    } @else {
+      <span class="source t-micro">{{ sourceLabel() }}</span>
+    }
     @if (job().applicationStatus; as status) {
       <app-status-chip [status]="status" />
     }
