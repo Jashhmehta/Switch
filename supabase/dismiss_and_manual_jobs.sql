@@ -37,3 +37,19 @@ alter view v_jobs set (security_invoker = on);
 -- so RLS applies as it does to the caller's own queries.
 -- Neither unique index surfaces as a raw error: jobs_dedupe returns the
 -- existing job with is_duplicate, and applications_one_per_job upserts.
+
+-- Correction, applied as fix_add_manual_job_conflict_target.
+--
+-- jobs_dedupe is a unique INDEX, not a table constraint, so
+-- "on conflict on constraint jobs_dedupe" could never resolve: Postgres
+-- raises "constraint jobs_dedupe for table jobs does not exist" before any
+-- duplicate is involved, so every add failed rather than only the duplicates.
+-- Index inference is the form that works, and the expressions must match the
+-- index definition exactly:
+--
+--   on conflict (owner_id, lower(company), lower(role_title),
+--                coalesce(source_site, ''))
+--   do nothing
+--
+-- No constraint was added to make the original form work: that would create a
+-- second index on the columns the sweeps dedupe against.

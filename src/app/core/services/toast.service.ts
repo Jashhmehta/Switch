@@ -1,6 +1,16 @@
 import { inject, Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
+/** PostgrestError and friends: a message, often with a hint worth keeping. */
+function readMessage(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null) return null;
+  const record = error as Record<string, unknown>;
+  const message = typeof record['message'] === 'string' ? record['message'] : null;
+  const hint = typeof record['hint'] === 'string' ? record['hint'] : null;
+  if (!message) return null;
+  return hint ? `${message} (${hint})` : message;
+}
+
 /**
  * Every service surfaces its errors through here. Nothing is swallowed.
  */
@@ -30,14 +40,21 @@ export class ToastService {
     });
   }
 
-  /** Turns an unknown thrown value into a message worth showing. */
+  /**
+   * Turns an unknown thrown value into a message worth showing.
+   *
+   * Supabase errors are plain objects, not Error instances, so reading only
+   * `instanceof Error` threw away every detail PostgREST sent and left
+   * "Unexpected error" in its place. The database's own message is usually
+   * the one sentence that explains the failure, so it is kept.
+   */
   fromError(context: string, error: unknown): string {
     const detail =
       error instanceof Error
         ? error.message
         : typeof error === 'string'
           ? error
-          : 'Unexpected error';
+          : (readMessage(error) ?? 'Unexpected error');
     const message = `${context}: ${detail}`;
     this.error(message);
     return message;
