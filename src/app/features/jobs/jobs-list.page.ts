@@ -138,6 +138,13 @@ export class JobsListPage {
     this.restoring.set(true);
     try {
       await this.jobsService.restore(job.id);
+
+      // Moved here rather than waiting for the refetch to say so. The write
+      // has already succeeded, so the list can show the truth immediately;
+      // the reload below then resyncs ordering and anything else that moved.
+      this.hidden.update((rows) => rows.filter((row) => row.id !== job.id));
+      this.jobs.update((rows) => [{ ...job, dismissedAt: null, dismissedReason: null }, ...rows]);
+
       this.toast.info(`${job.company} is back in the list.`);
       this.reload();
     } catch {
