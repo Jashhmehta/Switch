@@ -167,4 +167,10 @@ end $$;
 
 -- rls_auto_enable returns event_trigger, so Postgres rejects a direct call
 -- and it could never run through /rest/v1/rpc. The grant was pointless.
-revoke execute on function public.rls_auto_enable() from anon, authenticated;
+--
+-- PUBLIC has to be named: EXECUTE on a function is granted to PUBLIC by
+-- default, so revoking from anon and authenticated alone changes nothing and
+-- the advisor still reports it. Applied as revoke_rls_auto_enable_from_public.
+-- The ensure_rls event trigger is unaffected: the system invokes it, and an
+-- event trigger needs no EXECUTE grant.
+revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
