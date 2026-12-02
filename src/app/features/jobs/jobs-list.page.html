@@ -51,8 +51,10 @@
             <a class="hidden-link" [routerLink]="['/jobs', job.id]">
               <span class="hidden-company">{{ job.company }}</span>
               <span class="hidden-role">{{ job.roleTitle }}</span>
-              @if (job.dismissedReason) {
-                <span class="hidden-reason">{{ job.dismissedReason }}</span>
+              <span class="hidden-site">{{ job.sourceSite ?? 'Source not stated' }}</span>
+              <span class="hidden-reason">{{ job.dismissedReason ?? 'No reason recorded' }}</span>
+              @if (job.dismissedAt) {
+                <span class="hidden-when">{{ formatDate(job.dismissedAt) }}</span>
               }
             </a>
             <button

@@ -358,6 +358,56 @@ export type Database = {
           },
         ]
       }
+      job_feedback: {
+        Row: {
+          created_at: string
+          id: string
+          job_id: string
+          owner_id: string
+          reason_code: string
+          reason_detail: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          job_id: string
+          owner_id?: string
+          reason_code: string
+          reason_detail?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          job_id?: string
+          owner_id?: string
+          reason_code?: string
+          reason_detail?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_feedback_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_feedback_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "v_follow_up_queue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_feedback_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "v_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           added_by_user: boolean
@@ -699,6 +749,17 @@ export type Database = {
       }
     }
     Views: {
+      v_dismissal_quality: {
+        Row: {
+          avg_confidence_score: number | null
+          dismissals: number | null
+          reason_code: string | null
+          source: Database["public"]["Enums"]["job_source"] | null
+          source_site: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       v_follow_up_queue: {
         Row: {
           application_id: string | null
@@ -861,6 +922,19 @@ export type Database = {
           is_duplicate: boolean
           job_id: string
         }[]
+      }
+      dismiss_job: {
+        Args: {
+          p_job_id: string
+          p_reason_code: string
+          p_reason_detail?: string
+          p_reason_label: string
+        }
+        Returns: string
+      }
+      restore_job: {
+        Args: { p_feedback_id?: string; p_job_id: string }
+        Returns: undefined
       }
     }
     Enums: {

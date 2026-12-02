@@ -3,6 +3,7 @@ import { supabase } from '../supabase/supabase.client';
 import type { VJobRow } from '../supabase/v-jobs.row';
 import { ACTIVE_STATUSES } from '../models/application.model';
 import type { Job, JobFilters, ScoreBreakdown } from '../models/job.model';
+import { reasonLabel } from '../dismissal-reasons';
 import { toIsoDate } from '../utils/date.util';
 import { ToastService } from './toast.service';
 
@@ -156,37 +157,60 @@ export class JobsService {
     return (data ?? []).map(mapJob);
   }
 
-  /** The same filters, but only what has been dismissed. */
-  async listDismissed(filters: JobFilters): Promise<Job[]> {
-    const { data, error } = await this.filtered(filters)
+  /**
+   * Everything dismissed, deliberately NOT narrowed by the filter bar.
+   * "Dismissed (12)" has to mean twelve: the point of this list is reviewing
+   * what has been rejected and taking back a mistake, and a job filtered out
+   * of view is exactly the one that would be missed. Newest first.
+   */
+  async listDismissed(): Promise<Job[]> {
+    const { data, error } = await supabase
+      .from('v_jobs')
+      .select('*')
       .not('dismissed_at', 'is', null)
+      .order('dismissed_at', { ascending: false })
       .returns<VJobRow[]>();
     if (error) {
-      throw new Error(this.toast.fromError('Could not load hidden jobs', error));
+      throw new Error(this.toast.fromError('Could not load dismissed jobs', error));
     }
     return (data ?? []).map(mapJob);
   }
 
   /**
-   * Hides a job without deleting it. The reason is optional and is only ever
-   * offered after the fact, so it can never stand in the way.
+   * Hides a job and records WHY, in one transaction.
+   *
+   * Two writes, and both matter. job_feedback is the queryable history, one
+   * row per dismissal event. jobs.dismissed_reason gets the readable label
+   * and detail, because the scheduled sweeps read that column directly over a
+   * 45 day window to learn what to stop capturing: leaving it null and
+   * keeping the reason only in job_feedback would break them silently.
+   *
+   * Returns the feedback row's id so Undo can take back that one row rather
+   * than wiping the job's whole dismissal history.
    */
-  async dismiss(id: string, reason: string | null): Promise<void> {
-    const { error } = await supabase
-      .from('jobs')
-      .update({ dismissed_at: new Date().toISOString(), dismissed_reason: reason })
-      .eq('id', id);
+  async dismiss(jobId: string, code: string, detail: string | null): Promise<string> {
+    const { data, error } = await supabase.rpc('dismiss_job', {
+      p_job_id: jobId,
+      p_reason_code: code,
+      p_reason_label: reasonLabel(code),
+      p_reason_detail: detail ?? undefined,
+    });
     if (error) {
       throw new Error(this.toast.fromError('Could not hide this job', error));
     }
+    return data;
   }
 
-  /** Undo. Clears the reason too, so a restored job carries no stale note. */
-  async restore(id: string): Promise<void> {
-    const { error } = await supabase
-      .from('jobs')
-      .update({ dismissed_at: null, dismissed_reason: null })
-      .eq('id', id);
+  /**
+   * Undo. Clears the job, and deletes the one feedback row being taken back
+   * when the caller has it in hand. A restore from the dismissed list has no
+   * particular row to delete, so it leaves the history alone.
+   */
+  async restore(jobId: string, feedbackId?: string | null): Promise<void> {
+    const { error } = await supabase.rpc('restore_job', {
+      p_job_id: jobId,
+      p_feedback_id: feedbackId ?? undefined,
+    });
     if (error) {
       throw new Error(this.toast.fromError('Could not restore this job', error));
     }

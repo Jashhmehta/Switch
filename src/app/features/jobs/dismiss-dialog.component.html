@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>Not interested</h2>
+
+<mat-dialog-content>
+  <form class="form" (submit)="$event.preventDefault()">
+    <mat-form-field appearance="outline">
+      <mat-label>Reason</mat-label>
+      <mat-select required [value]="code()" (selectionChange)="code.set($event.value)">
+        @for (reason of reasons; track reason.code) {
+          <mat-option [value]="reason.code">{{ reason.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>What was wrong with it?</mat-label>
+      <textarea
+        matInput
+        cdkTextareaAutosize
+        cdkAutosizeMinRows="3"
+        cdkAutosizeMaxRows="8"
+        [attr.maxlength]="maxDetail"
+        [required]="detailRequired()"
+        [value]="detail()"
+        (input)="detail.set(read($event))"
+      ></textarea>
+      <mat-hint>Optional, but the sweeps get better the more specific you are.</mat-hint>
+      <mat-hint align="end">{{ detail().length }} / {{ maxDetail }}</mat-hint>
+      @if (detailRequired() && detail().trim().length === 0) {
+        <mat-error>Say what was wrong. "Other" on its own tells the sweeps nothing.</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" mat-dialog-close>Cancel</button>
+  <button matButton="filled" type="button" [disabled]="!canConfirm()" (click)="confirm()">
+    Mark not interested
+  </button>
+</mat-dialog-actions>

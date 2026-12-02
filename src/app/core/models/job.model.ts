@@ -97,21 +97,9 @@ export const DEFAULT_JOB_FILTERS: JobFilters = {
 
 // --------------------------------------------------------------- dismissing
 
-/**
- * Offered after dismissing, never before: picking a reason must not stand
- * between the user and getting a job out of the list.
- */
-export const DISMISS_REASONS = [
-  'Not relevant',
-  'Too senior',
-  'Too junior',
-  'Location',
-  'Pay',
-  'Company',
-  'Other',
-] as const;
-
-export type DismissReason = (typeof DISMISS_REASONS)[number];
+// Dismissal reasons moved to core/dismissal-reasons.ts, which is the single
+// place a reason code is added, alongside the database check constraint. They
+// are no longer free text: the code is the signal the sweeps aggregate on.
 
 // ------------------------------------------------------------- manual entry
 

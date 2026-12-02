@@ -19,6 +19,7 @@ import {
 import { DEFAULT_JOB_FILTERS, type Job, type JobFilters } from '../../core/models/job.model';
 import { JobsService } from '../../core/services/jobs.service';
 import { ToastService } from '../../core/services/toast.service';
+import { formatDate } from '../../core/utils/date.util';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { JobCardComponent } from './job-card.component';
@@ -55,20 +56,22 @@ export class JobsListPage {
   });
 
   protected readonly jobs = signal<Job[]>([]);
-  /** Dismissed jobs under the same filters, so "8 hidden" means these eight. */
+  /**
+   * Every dismissed job, not just the ones matching the filter bar: this list
+   * is for reviewing what has been rejected and taking back a mistake, so a
+   * count that moves with the filters would hide exactly the wrong rows.
+   */
   protected readonly hidden = signal<Job[]>([]);
   protected readonly showHidden = signal(false);
   protected readonly restoring = signal(false);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly skeletons = [0, 1, 2, 3, 4, 5];
+  protected readonly formatDate = formatDate;
 
   protected readonly isDefault = computed(() => isDefaultFilters(this.filters()));
 
-  protected readonly hiddenLine = computed(() => {
-    const count = this.hidden().length;
-    return `${count} hidden`;
-  });
+  protected readonly hiddenLine = computed(() => `Dismissed (${this.hidden().length})`);
 
   protected readonly countLine = computed(() => {
     const all = this.jobs();
@@ -92,11 +95,10 @@ export class JobsListPage {
     this.loading.set(true);
     this.error.set(null);
     try {
-      // Both lists in one round trip's worth of waiting, so the count and the
-      // list can never disagree about what the filters mean.
+      // Both lists in one round trip's worth of waiting.
       const [visible, dismissed] = await Promise.all([
         this.jobsService.list(filters),
-        this.jobsService.listDismissed(filters),
+        this.jobsService.listDismissed(),
       ]);
       this.jobs.set(visible);
       this.hidden.set(dismissed);

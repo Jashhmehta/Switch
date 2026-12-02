@@ -14,13 +14,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   JOB_SOURCE_LABELS,
   LEGIT_LABELS,
-  DISMISS_REASONS,
   ROLE_TRACK_LABELS,
   type Job,
 } from '../../core/models/job.model';
@@ -43,8 +41,10 @@ import { FieldRowComponent } from '../../shared/ui/field-row.component';
 import { FreshnessPillComponent } from '../../shared/ui/freshness-pill.component';
 import { ScoreBadgeComponent } from '../../shared/ui/score-badge.component';
 import { StatusChipComponent } from '../../shared/ui/status-chip.component';
-import { ResumePanelComponent } from '../resume/resume-panel.component';
+// Hidden 2026-12: resumes are generated outside the portal for now. Backend intact.
+// import { ResumePanelComponent } from '../resume/resume-panel.component';
 import { ScorePanelComponent } from './score-panel.component';
+import { DismissDialogComponent } from './dismiss-dialog.component';
 
 @Component({
   selector: 'app-job-detail-page',
@@ -53,7 +53,6 @@ import { ScorePanelComponent } from './score-panel.component';
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
-    MatMenuModule,
     MatSelectModule,
     MatTooltipModule,
     EmptyStateComponent,
@@ -62,7 +61,8 @@ import { ScorePanelComponent } from './score-panel.component';
     ScoreBadgeComponent,
     StatusChipComponent,
     ScorePanelComponent,
-    ResumePanelComponent,
+    // Hidden 2026-12: see the import above.
+    // ResumePanelComponent,
   ],
   templateUrl: './job-detail.page.html',
   styleUrl: './job-detail.page.scss',
@@ -85,7 +85,6 @@ export class JobDetailPage {
 
   protected readonly savingStatus = signal(false);
   protected readonly dismissing = signal(false);
-  protected readonly dismissReasons = DISMISS_REASONS;
 
   protected readonly statusOptions = (
     Object.keys(APPLICATION_STATUS_LABELS) as ApplicationStatus[]
@@ -124,9 +123,9 @@ export class JobDetailPage {
 
   /**
    * Hiding a job that has already been applied to would lose track of it, so
-   * that one case asks first. Everything else goes straight out of the list.
+   * that one case asks first, before the reason is worth collecting.
    */
-  protected async dismiss(job: Job, reason: string | null): Promise<void> {
+  protected async dismiss(job: Job): Promise<void> {
     if (job.isApplied) {
       const confirmed = await firstValueFrom(
         this.dialog
@@ -144,17 +143,21 @@ export class JobDetailPage {
       if (!confirmed) return;
     }
 
+    // The reason is required, so it is collected before anything is written.
+    const picked = await firstValueFrom(
+      this.dialog.open(DismissDialogComponent, { autoFocus: 'first-tabbable' }).afterClosed(),
+    );
+    if (!picked) return;
+
     this.dismissing.set(true);
     try {
-      await this.jobsService.dismiss(job.id, reason);
+      const feedbackId = await this.jobsService.dismiss(job.id, picked.code, picked.detail);
       // Back to the list, where the job is now gone, with the undo attached
       // to the toast rather than hidden on a page the user has just left.
       await this.router.navigate(['/jobs']);
-      this.toast.action(
-        reason ? `Hidden: ${reason}.` : `${job.company} hidden.`,
-        'Undo',
-        () => void this.undoDismiss(job.id),
-      );
+      this.toast.action('Marked not interested', 'Undo', () => {
+        void this.undoDismiss(job.id, feedbackId);
+      });
     } catch {
       // Already surfaced through the toast.
     } finally {
@@ -162,9 +165,10 @@ export class JobDetailPage {
     }
   }
 
-  private async undoDismiss(id: string): Promise<void> {
+  /** Undo takes back the feedback row it wrote, not the job's whole history. */
+  private async undoDismiss(id: string, feedbackId: string): Promise<void> {
     try {
-      await this.jobsService.restore(id);
+      await this.jobsService.restore(id, feedbackId);
       this.toast.info('Restored.');
       this.reload();
     } catch {
