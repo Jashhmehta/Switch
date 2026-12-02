@@ -87,6 +87,9 @@ export class JobsListPage {
     effect(() => {
       const filters = this.filters();
       this.reloadToken();
+      // Any dismissal or restore, including an undo clicked from a toast
+      // raised on another page, lands here.
+      this.jobsService.version();
       void this.load(filters);
     });
   }
@@ -148,7 +151,6 @@ export class JobsListPage {
       this.jobs.update((rows) => [{ ...job, dismissedAt: null, dismissedReason: null }, ...rows]);
 
       this.toast.info(`${job.company} is back in the list.`);
-      this.reload();
     } catch {
       // Already surfaced through the toast.
     } finally {

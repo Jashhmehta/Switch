@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { supabase } from '../supabase/supabase.client';
 import type { VJobRow } from '../supabase/v-jobs.row';
 import { ACTIVE_STATUSES } from '../models/application.model';
@@ -78,6 +78,22 @@ function sanitiseSearch(term: string): string {
 @Injectable({ providedIn: 'root' })
 export class JobsService {
   private readonly toast = inject(ToastService);
+
+  /**
+   * Bumped by every write that changes what the lists should show.
+   *
+   * Undo is offered on a toast, which outlives the page that raised it: the
+   * job detail page is already gone by the time it is clicked, so its own
+   * reload cannot run and the list was left showing a count it knew to be
+   * wrong. Anything displaying jobs reads this, so a write refreshes the
+   * screen the user is actually on, wherever it was started from.
+   */
+  private readonly changes = signal(0);
+  readonly version = this.changes.asReadonly();
+
+  private changed(): void {
+    this.changes.update((n) => n + 1);
+  }
 
   /**
    * Everything the filter bar asks for, except whether a job is dismissed.
@@ -198,6 +214,7 @@ export class JobsService {
     if (error) {
       throw new Error(this.toast.fromError('Could not hide this job', error));
     }
+    this.changed();
     return data;
   }
 
@@ -214,6 +231,7 @@ export class JobsService {
     if (error) {
       throw new Error(this.toast.fromError('Could not restore this job', error));
     }
+    this.changed();
   }
 
   async getById(id: string): Promise<Job | null> {
