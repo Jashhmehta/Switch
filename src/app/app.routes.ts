@@ -40,6 +40,11 @@ export const routes: Routes = [
       //     import('./features/insights/insights.page').then((m) => m.InsightsPage),
       // },
       {
+        path: 'naukri',
+        title: 'Naukri',
+        loadComponent: () => import('./features/naukri/naukri.page').then((m) => m.NaukriPage),
+      },
+      {
         path: 'profile',
         title: 'Profile',
         loadComponent: () => import('./features/profile/profile.page').then((m) => m.ProfilePage),

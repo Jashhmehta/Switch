@@ -520,78 +520,419 @@ export type Database = {
         }
         Relationships: []
       }
+      naukri_applications: {
+        Row: {
+          applied_on: string | null
+          company: string | null
+          created_at: string
+          id: string
+          is_on_target: boolean | null
+          owner_id: string
+          role_title: string | null
+          run_id: string
+          status_text: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          applied_on?: string | null
+          company?: string | null
+          created_at?: string
+          id?: string
+          is_on_target?: boolean | null
+          owner_id?: string
+          role_title?: string | null
+          run_id: string
+          status_text?: string | null
+        }
+        Update: {
+          applied_on?: string | null
+          company?: string | null
+          created_at?: string
+          id?: string
+          is_on_target?: boolean | null
+          owner_id?: string
+          role_title?: string | null
+          run_id?: string
+          status_text?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "naukri_applications_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "naukri_weekly"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "naukri_applications_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "v_naukri_weekly_trend"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      naukri_invites: {
+        Row: {
+          category: string | null
+          company: string | null
+          created_at: string
+          employer_type: string | null
+          id: string
+          is_on_target: boolean | null
+          location: string | null
+          owner_id: string
+          received_on: string | null
+          recruiter: string | null
+          role_title: string | null
+          run_id: string
+          salary_band: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          company?: string | null
+          created_at?: string
+          employer_type?: string | null
+          id?: string
+          is_on_target?: boolean | null
+          location?: string | null
+          owner_id?: string
+          received_on?: string | null
+          recruiter?: string | null
+          role_title?: string | null
+          run_id: string
+          salary_band?: string | null
+        }
+        Update: {
+          category?: string | null
+          company?: string | null
+          created_at?: string
+          employer_type?: string | null
+          id?: string
+          is_on_target?: boolean | null
+          location?: string | null
+          owner_id?: string
+          received_on?: string | null
+          recruiter?: string | null
+          role_title?: string | null
+          run_id?: string
+          salary_band?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "naukri_invites_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "naukri_weekly"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "naukri_invites_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "v_naukri_weekly_trend"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      naukri_keywords: {
+        Row: {
+          created_at: string
+          hits: number | null
+          id: string
+          is_on_target: boolean | null
+          keyword: string
+          owner_id: string
+          rank: number | null
+          run_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          hits?: number | null
+          id?: string
+          is_on_target?: boolean | null
+          keyword: string
+          owner_id?: string
+          rank?: number | null
+          run_id: string
+        }
+        Update: {
+          created_at?: string
+          hits?: number | null
+          id?: string
+          is_on_target?: boolean | null
+          keyword?: string
+          owner_id?: string
+          rank?: number | null
+          run_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "naukri_keywords_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "naukri_weekly"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "naukri_keywords_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "v_naukri_weekly_trend"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      naukri_recommendations: {
+        Row: {
+          company: string | null
+          created_at: string
+          experience_range: string | null
+          id: string
+          is_on_target: boolean | null
+          location: string | null
+          match_pct: number | null
+          off_target_class: string | null
+          owner_id: string
+          posting_age: string | null
+          rank: number | null
+          role_title: string | null
+          run_id: string
+          salary_range: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company?: string | null
+          created_at?: string
+          experience_range?: string | null
+          id?: string
+          is_on_target?: boolean | null
+          location?: string | null
+          match_pct?: number | null
+          off_target_class?: string | null
+          owner_id?: string
+          posting_age?: string | null
+          rank?: number | null
+          role_title?: string | null
+          run_id: string
+          salary_range?: string | null
+        }
+        Update: {
+          company?: string | null
+          created_at?: string
+          experience_range?: string | null
+          id?: string
+          is_on_target?: boolean | null
+          location?: string | null
+          match_pct?: number | null
+          off_target_class?: string | null
+          owner_id?: string
+          posting_age?: string | null
+          rank?: number | null
+          role_title?: string | null
+          run_id?: string
+          salary_range?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "naukri_recommendations_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "naukri_weekly"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "naukri_recommendations_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "v_naukri_weekly_trend"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      naukri_suggestions: {
+        Row: {
+          created_at: string
+          id: string
+          owner_id: string
+          run_id: string
+          suggestion: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          owner_id?: string
+          run_id: string
+          suggestion: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          owner_id?: string
+          run_id?: string
+          suggestion?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "naukri_suggestions_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "naukri_weekly"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "naukri_suggestions_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "v_naukri_weekly_trend"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       naukri_weekly: {
         Row: {
+          appearances_30d: number | null
+          appearances_7d: number | null
+          appearances_90d: number | null
           appearances_period: string | null
           applications_sent: number | null
           applications_viewed: number | null
+          classified_as: string | null
           completeness_pct: number | null
           created_at: string
+          current_industry: string | null
+          department: string | null
+          expected_salary: string | null
           genuine_action_rate: number | null
+          headline: string | null
+          headline_chars: number | null
           id: string
           invites_on_target: number | null
           invites_received: number | null
+          it_skills_count: number | null
+          job_role: string | null
+          key_skills: string[] | null
+          key_skills_count: number | null
+          notice_period: string | null
           off_target_hits: number | null
           on_target_hits: number | null
           owner_id: string
+          preferred_locations: string[] | null
           profile_updated_at: string | null
           profile_views: number | null
+          projects_present: boolean | null
+          raw: Json | null
           recruiter_actions: number | null
           recs_on_target_pct: number | null
           responses: number | null
           resume_uploaded_at: string | null
+          role_category: string | null
           search_appearances: number | null
+          subscription: string | null
+          subscription_expiry: string | null
+          summary_chars: number | null
+          top_fixes: string[] | null
           top_keywords: string[] | null
           verdict: string | null
+          visibility: string | null
           week_of: string
         }
         ComputedFields: never
         Insert: {
+          appearances_30d?: number | null
+          appearances_7d?: number | null
+          appearances_90d?: number | null
           appearances_period?: string | null
           applications_sent?: number | null
           applications_viewed?: number | null
+          classified_as?: string | null
           completeness_pct?: number | null
           created_at?: string
+          current_industry?: string | null
+          department?: string | null
+          expected_salary?: string | null
           genuine_action_rate?: number | null
+          headline?: string | null
+          headline_chars?: number | null
           id?: string
           invites_on_target?: number | null
           invites_received?: number | null
+          it_skills_count?: number | null
+          job_role?: string | null
+          key_skills?: string[] | null
+          key_skills_count?: number | null
+          notice_period?: string | null
           off_target_hits?: number | null
           on_target_hits?: number | null
           owner_id?: string
+          preferred_locations?: string[] | null
           profile_updated_at?: string | null
           profile_views?: number | null
+          projects_present?: boolean | null
+          raw?: Json | null
           recruiter_actions?: number | null
           recs_on_target_pct?: number | null
           responses?: number | null
           resume_uploaded_at?: string | null
+          role_category?: string | null
           search_appearances?: number | null
+          subscription?: string | null
+          subscription_expiry?: string | null
+          summary_chars?: number | null
+          top_fixes?: string[] | null
           top_keywords?: string[] | null
           verdict?: string | null
+          visibility?: string | null
           week_of: string
         }
         Update: {
+          appearances_30d?: number | null
+          appearances_7d?: number | null
+          appearances_90d?: number | null
           appearances_period?: string | null
           applications_sent?: number | null
           applications_viewed?: number | null
+          classified_as?: string | null
           completeness_pct?: number | null
           created_at?: string
+          current_industry?: string | null
+          department?: string | null
+          expected_salary?: string | null
           genuine_action_rate?: number | null
+          headline?: string | null
+          headline_chars?: number | null
           id?: string
           invites_on_target?: number | null
           invites_received?: number | null
+          it_skills_count?: number | null
+          job_role?: string | null
+          key_skills?: string[] | null
+          key_skills_count?: number | null
+          notice_period?: string | null
           off_target_hits?: number | null
           on_target_hits?: number | null
           owner_id?: string
+          preferred_locations?: string[] | null
           profile_updated_at?: string | null
           profile_views?: number | null
+          projects_present?: boolean | null
+          raw?: Json | null
           recruiter_actions?: number | null
           recs_on_target_pct?: number | null
           responses?: number | null
           resume_uploaded_at?: string | null
+          role_category?: string | null
           search_appearances?: number | null
+          subscription?: string | null
+          subscription_expiry?: string | null
+          summary_chars?: number | null
+          top_fixes?: string[] | null
           top_keywords?: string[] | null
           verdict?: string | null
+          visibility?: string | null
           week_of?: string
         }
         Relationships: []
@@ -880,6 +1221,97 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      v_naukri_keyword_totals: {
+        Row: {
+          is_on_target: boolean | null
+          keyword: string | null
+          last_seen: string | null
+          owner_id: string | null
+          total_hits: number | null
+          weeks_seen: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_naukri_keyword_trend: {
+        Row: {
+          hits: number | null
+          is_on_target: boolean | null
+          keyword: string | null
+          owner_id: string | null
+          rank: number | null
+          week_of: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_naukri_monthly: {
+        Row: {
+          applications_sent: number | null
+          applications_viewed: number | null
+          avg_genuine_action_rate: number | null
+          avg_recs_on_target_pct: number | null
+          avg_search_appearances: number | null
+          invites_on_target: number | null
+          invites_received: number | null
+          month: string | null
+          on_target_keyword_pct: number | null
+          owner_id: string | null
+          profile_views: number | null
+          recruiter_actions: number | null
+          responses: number | null
+          runs: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_naukri_rec_mix: {
+        Row: {
+          bucket: string | null
+          owner_id: string | null
+          recs: number | null
+          week_of: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_naukri_weekly_trend: {
+        Row: {
+          appearances_30d: number | null
+          appearances_7d: number | null
+          appearances_90d: number | null
+          applications_sent: number | null
+          applications_viewed: number | null
+          classified_as: string | null
+          completeness_pct: number | null
+          d_appearances: number | null
+          d_completeness: number | null
+          d_genuine_action_rate: number | null
+          d_profile_views: number | null
+          d_recruiter_actions: number | null
+          d_recs_on_target_pct: number | null
+          days_since_last_run: number | null
+          genuine_action_rate: number | null
+          id: string | null
+          invites_on_target: number | null
+          invites_received: number | null
+          off_target_hits: number | null
+          on_target_hits: number | null
+          on_target_keyword_pct: number | null
+          owner_id: string | null
+          profile_updated_at: string | null
+          profile_views: number | null
+          recruiter_actions: number | null
+          recs_on_target_pct: number | null
+          responses: number | null
+          resume_uploaded_at: string | null
+          search_appearances: number | null
+          verdict: string | null
+          week_of: string | null
+        }
+        ComputedFields: never
+        Relationships: []
       }
       v_response_rate: {
         Row: {

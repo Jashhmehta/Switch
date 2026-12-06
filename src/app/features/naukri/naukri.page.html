@@ -1,0 +1,560 @@
+<app-page-header title="Naukri" [subtitle]="runCountLine()">
+  <mat-button-toggle-group
+    [value]="view()"
+    (change)="view.set($event.value)"
+    aria-label="Weekly or monthly"
+    hideSingleSelectionIndicator
+  >
+    <mat-button-toggle value="weekly">Weekly</mat-button-toggle>
+    <mat-button-toggle value="monthly">Monthly</mat-button-toggle>
+  </mat-button-toggle-group>
+</app-page-header>
+
+@if (loading()) {
+  <p class="status-line t-secondary" role="status">Loading the Naukri history</p>
+  <app-skeleton [count]="3" [height]="140" />
+} @else if (error()) {
+  <section class="card">
+    <app-empty-state icon="error_outline" [message]="error() ?? ''">
+      <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+    </app-empty-state>
+  </section>
+} @else if (!hasRuns()) {
+  <section class="card">
+    <app-empty-state
+      icon="monitoring"
+      message="The weekly Naukri audit has not run yet. Once it does, this page shows what Naukri thinks the profile is and whether that is drifting."
+    />
+  </section>
+} @else if (view() === 'weekly') {
+  <!-- ------------------------------------------- what Naukri thinks I am -->
+  <section class="card classification" [class.is-changed]="classificationChanged()">
+    <p class="band-label t-micro">Naukri classifies this profile as</p>
+    <p class="band-value">{{ classification() }}</p>
+    <p class="band-when t-secondary">Observed {{ formatDate(current()?.weekOf ?? null) }}</p>
+
+    @if (classificationChanged()) {
+      <p class="band-change" role="status">
+        <mat-icon aria-hidden="true">priority_high</mat-icon>
+        <span>
+          Changed since the previous run, which read
+          <strong>{{ previousClassification() }}</strong>. This is the thing to act on.
+        </span>
+      </p>
+    } @else if (!hasTrend()) {
+      <p class="band-change is-quiet">
+        Whether this is drifting needs a second run to compare against.
+      </p>
+    } @else {
+      <p class="band-change is-quiet">Unchanged since the previous run.</p>
+    }
+
+    <div class="band-figures">
+      <div class="figure">
+        <span class="figure-label t-micro">Keyword hits on target</span>
+        <span class="figure-row">
+          <span class="figure-value t-tabular">{{ onTargetKeywordPct() }}</span>
+          <app-delta-chip [delta]="dOnTargetKeywordPct()" direction="up-good" suffix="%" />
+        </span>
+      </div>
+      <div class="figure">
+        <span class="figure-label t-micro">Recommendations on target</span>
+        <span class="figure-row">
+          <span class="figure-value t-tabular">{{ recsOnTargetPct() }}</span>
+          <app-delta-chip [delta]="dRecsOnTargetPct()" direction="up-good" suffix="%" />
+        </span>
+      </div>
+    </div>
+  </section>
+
+  @if (verdict(); as text) {
+    <section class="card verdict">
+      <h2 class="card-title">The audit's read</h2>
+      <p class="preserve-breaks">{{ text }}</p>
+    </section>
+  }
+
+  <!-- -------------------------------------------------------- the tiles -->
+  <div class="tiles">
+    <app-naukri-tile
+      label="Search appearances"
+      [value]="appearances()"
+      [delta]="current()?.dAppearances ?? null"
+      direction="up-good"
+      [note]="appearancesNote()"
+    />
+    <app-naukri-tile
+      label="Recruiter actions"
+      [value]="recruiterActions()"
+      [delta]="current()?.dRecruiterActions ?? null"
+      direction="up-good"
+    />
+    <app-naukri-tile
+      label="Profile views"
+      [value]="profileViews()"
+      [delta]="current()?.dProfileViews ?? null"
+      direction="up-good"
+    />
+    <app-naukri-tile
+      label="Genuine action rate"
+      [value]="genuineActionRate()"
+      [delta]="current()?.dGenuineActionRate ?? null"
+      direction="up-good"
+      suffix="%"
+      [note]="genuineActionNote()"
+    />
+    <app-naukri-tile
+      label="Invites received"
+      [value]="invitesReceived()"
+      [delta]="dInvitesReceived()"
+      direction="up-good"
+    />
+    <app-naukri-tile
+      label="Invites on target"
+      [value]="invitesOnTarget()"
+      [delta]="dInvitesOnTarget()"
+      direction="up-good"
+    />
+    <app-naukri-tile
+      label="Applications sent"
+      [value]="applicationsSent()"
+      [delta]="dApplicationsSent()"
+      direction="neutral"
+      note="More is not better on its own: off-target applies are what the audit is trying to cut."
+    />
+    <app-naukri-tile
+      label="Applications viewed"
+      [value]="applicationsViewed()"
+      [delta]="dApplicationsViewed()"
+      direction="up-good"
+    />
+    <app-naukri-tile
+      label="Responses"
+      [value]="responses()"
+      [delta]="dResponses()"
+      direction="up-good"
+    />
+    <app-naukri-tile
+      label="Profile completeness"
+      [value]="completeness()"
+      [delta]="current()?.dCompleteness ?? null"
+      direction="up-good"
+      suffix="%"
+    />
+  </div>
+
+  <!-- ------------------------------------------------------- the charts -->
+  <div class="stack">
+    <app-keyword-mix-chart [weeks]="weeks()" />
+
+    <div class="chart-pair">
+      <app-appearances-chart [weeks]="weeks()" />
+      <app-rec-mix-chart [rows]="recMix()" />
+    </div>
+
+    @if (current(); as week) {
+      <app-funnel-chart [week]="week" [appearancesPeriod]="snapshot()?.appearancesPeriod ?? null" />
+    }
+  </div>
+
+  <!-- ---------------------------------------------------- detail sections -->
+  <div class="stack details">
+    <details class="card">
+      <summary class="summary">
+        Search keywords
+        <span class="summary-note t-secondary">{{ keywords().length }} this run</span>
+      </summary>
+
+      <div class="section-body">
+        <div class="toggle-row">
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="allTimeKeywords.set(!allTimeKeywords())"
+          >
+            {{ allTimeKeywords() ? 'Show this run' : 'Show all time' }}
+          </button>
+          <span class="t-secondary">
+            A keyword seen once in one week is a different thing from one that turns up every week.
+          </span>
+        </div>
+
+        @if (allTimeKeywords()) {
+          @if (keywordTotalsSorted().length === 0) {
+            <p class="t-secondary">No keywords have been captured yet.</p>
+          } @else {
+            <table class="data">
+              <thead>
+                <tr>
+                  <th scope="col">Keyword</th>
+                  <th scope="col">Total hits</th>
+                  <th scope="col">Weeks seen</th>
+                  <th scope="col">Last seen</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of keywordTotalsSorted(); track row.keyword) {
+                  <tr [class.is-off-target]="row.isOnTarget === false">
+                    <td data-label="Keyword">
+                      {{ row.keyword }}
+                      <span class="target-flag">{{
+                        row.isOnTarget ? 'on target' : 'off target'
+                      }}</span>
+                    </td>
+                    <td data-label="Total hits" class="t-tabular">{{ row.totalHits }}</td>
+                    <td data-label="Weeks seen" class="t-tabular">{{ row.weeksSeen }}</td>
+                    <td data-label="Last seen">{{ formatDate(row.lastSeen) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        } @else {
+          @if (keywords().length === 0) {
+            <p class="t-secondary">This run captured no search keywords.</p>
+          } @else {
+            <table class="data">
+              <thead>
+                <tr>
+                  <th scope="col">Keyword</th>
+                  <th scope="col">Hits</th>
+                  <th scope="col">Rank</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of keywords(); track row.keyword) {
+                  <tr [class.is-off-target]="row.isOnTarget === false">
+                    <td data-label="Keyword">
+                      {{ row.keyword }}
+                      <span class="target-flag">{{
+                        row.isOnTarget ? 'on target' : 'off target'
+                      }}</span>
+                    </td>
+                    <td data-label="Hits" class="t-tabular">{{ row.hits ?? 0 }}</td>
+                    <td data-label="Rank" class="t-tabular">{{ row.rank ?? '-' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        }
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="summary">
+        Recommended jobs
+        <span class="summary-note t-secondary">{{ recommendationLine() ?? 'none captured' }}</span>
+      </summary>
+      <div class="section-body">
+        @if (recommendations().length === 0) {
+          <p class="t-secondary">
+            This run captured no recommendations. The audit stores the roles Naukri recommends on
+            the profile tab, and their on-target split is what the recommendation mix chart draws.
+          </p>
+        } @else {
+          <table class="data">
+            <thead>
+              <tr>
+                <th scope="col">Role</th>
+                <th scope="col">Company</th>
+                <th scope="col">Experience</th>
+                <th scope="col">Location</th>
+                <th scope="col">Match</th>
+                <th scope="col">Class</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of recommendations(); track $index) {
+                <tr [class.is-off-target]="row.isOnTarget === false">
+                  <td data-label="Role">{{ text(row.roleTitle) }}</td>
+                  <td data-label="Company">{{ text(row.company) }}</td>
+                  <td data-label="Experience">{{ text(row.experienceRange) }}</td>
+                  <td data-label="Location">{{ text(row.location) }}</td>
+                  <td data-label="Match" class="t-tabular">
+                    {{ row.matchPct === null ? '-' : row.matchPct + '%' }}
+                  </td>
+                  <td data-label="Class">
+                    {{ row.isOnTarget ? 'on target' : text(row.offTargetClass) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="summary">
+        Invites
+        <span class="summary-note t-secondary">{{ invites().length }} captured</span>
+      </summary>
+      <div class="section-body">
+        @if (invites().length === 0) {
+          <p class="t-secondary">
+            This run captured no individual invites. The tiles above still carry the counts the
+            audit recorded.
+          </p>
+        } @else {
+          <table class="data">
+            <thead>
+              <tr>
+                <th scope="col">Received</th>
+                <th scope="col">Recruiter</th>
+                <th scope="col">Company</th>
+                <th scope="col">Role</th>
+                <th scope="col">Employer</th>
+                <th scope="col">On target</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of invites(); track $index) {
+                <tr [class.is-off-target]="row.isOnTarget === false">
+                  <td data-label="Received">{{ formatDate(row.receivedOn) }}</td>
+                  <td data-label="Recruiter">{{ text(row.recruiter) }}</td>
+                  <td data-label="Company">{{ text(row.company) }}</td>
+                  <td data-label="Role">{{ text(row.roleTitle) }}</td>
+                  <td data-label="Employer">{{ text(row.employerType) }}</td>
+                  <td data-label="On target">{{ row.isOnTarget ? 'yes' : 'no' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="summary">
+        Applications Naukri recorded
+        <span class="summary-note t-secondary">{{ applications().length }} captured</span>
+      </summary>
+      <div class="section-body">
+        @if (applications().length === 0) {
+          <p class="t-secondary">This run captured no individual applications.</p>
+        } @else {
+          <table class="data">
+            <thead>
+              <tr>
+                <th scope="col">Applied</th>
+                <th scope="col">Company</th>
+                <th scope="col">Role</th>
+                <th scope="col">Status</th>
+                <th scope="col">On target</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of applications(); track $index) {
+                <tr [class.is-off-target]="row.isOnTarget === false">
+                  <td data-label="Applied">{{ formatDate(row.appliedOn) }}</td>
+                  <td data-label="Company">{{ text(row.company) }}</td>
+                  <td data-label="Role">{{ text(row.roleTitle) }}</td>
+                  <td data-label="Status">{{ text(row.statusText) }}</td>
+                  <td data-label="On target">{{ row.isOnTarget ? 'yes' : 'no' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="summary">
+        Naukri's own suggestions
+        <span class="summary-note t-secondary">{{ suggestions().length }} captured</span>
+      </summary>
+      <div class="section-body">
+        @if (suggestions().length === 0) {
+          <p class="t-secondary">This run captured none of Naukri's own prompts.</p>
+        } @else {
+          <ul class="plain-list">
+            @for (suggestion of suggestions(); track $index) {
+              <li>{{ suggestion }}</li>
+            }
+          </ul>
+        }
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="summary">
+        This week's fixes
+        <span class="summary-note t-secondary">{{ fixes().length }} listed</span>
+      </summary>
+      <div class="section-body">
+        @if (fixes().length === 0) {
+          <p class="t-secondary">
+            This run recorded no fixes. The audit writes them paste-ready, one per line.
+          </p>
+        } @else {
+          <ul class="fix-list">
+            @for (fix of fixes(); track $index) {
+              <li class="fix">
+                <span class="fix-text">{{ fix }}</span>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [attr.aria-label]="'Copy fix ' + ($index + 1)"
+                  (click)="copyFix(fix)"
+                >
+                  <mat-icon aria-hidden="true">content_copy</mat-icon>
+                  Copy
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </details>
+
+    <details class="card">
+      <summary class="summary">Profile snapshot</summary>
+      <div class="section-body">
+        @if (snapshot(); as snap) {
+          <dl class="facts">
+            <dt>Headline</dt>
+            <dd>
+              {{ text(snap.headline) }}
+              @if (snap.headlineChars !== null) {
+                <span class="count t-secondary">{{ snap.headlineChars }} characters</span>
+              }
+            </dd>
+
+            <dt>Key skills</dt>
+            <dd>
+              @if (keySkills().length === 0) {
+                <span class="t-secondary">Not captured in this run</span>
+              } @else {
+                <p class="chip-note t-secondary">
+                  Numbered because the order is what Naukri weights.
+                </p>
+                <ol class="skill-chips">
+                  @for (skill of keySkills(); track skill) {
+                    <li class="skill-chip">
+                      <span class="skill-index t-tabular">{{ $index + 1 }}</span>
+                      {{ skill }}
+                    </li>
+                  }
+                </ol>
+                @if (keySkillsChars(); as chars) {
+                  <span class="count t-secondary" [class.is-over]="chars > keySkillsCap">
+                    {{ chars }} of {{ keySkillsCap }} characters
+                  </span>
+                }
+              }
+            </dd>
+
+            <dt>Summary</dt>
+            <dd>
+              @if (snap.summaryChars === null) {
+                <span class="t-secondary">Not captured in this run</span>
+              } @else {
+                <span class="count t-secondary" [class.is-over]="snap.summaryChars > summaryCap">
+                  {{ snap.summaryChars }} of {{ summaryCap }} characters
+                </span>
+              }
+            </dd>
+
+            <dt>Role category</dt>
+            <dd>{{ text(snap.roleCategory) }}</dd>
+
+            <dt>Job role</dt>
+            <dd>{{ text(snap.jobRole) }}</dd>
+
+            <dt>Department</dt>
+            <dd>{{ text(snap.department) }}</dd>
+
+            <dt>Preferred locations</dt>
+            <dd>{{ (snap.preferredLocations ?? []).join(', ') || 'Not captured in this run' }}</dd>
+
+            <dt>Expected salary</dt>
+            <dd>{{ text(snap.expectedSalary) }}</dd>
+
+            <dt>Notice period</dt>
+            <dd>{{ text(snap.noticePeriod) }}</dd>
+
+            <dt>Visibility</dt>
+            <dd>{{ text(snap.visibility) }}</dd>
+
+            <dt>Profile updated</dt>
+            <dd>{{ formatDate(current()?.profileUpdatedAt ?? null) }}</dd>
+
+            <dt>Resume uploaded</dt>
+            <dd>{{ formatDate(current()?.resumeUploadedAt ?? null) }}</dd>
+          </dl>
+        }
+      </div>
+    </details>
+  </div>
+} @else {
+  <!-- ------------------------------------------------------ monthly view -->
+  <div class="stack">
+    <section class="card">
+      <h2 class="card-title">By month</h2>
+      @if (monthlyRows().length === 0) {
+        <p class="t-secondary">No runs have been recorded yet.</p>
+      } @else {
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col">Runs</th>
+              <th scope="col">Avg appearances</th>
+              <th scope="col">Recruiter actions</th>
+              <th scope="col">Profile views</th>
+              <th scope="col">Invites</th>
+              <th scope="col">On target</th>
+              <th scope="col">Applications</th>
+              <th scope="col">Responses</th>
+              <th scope="col">Recs on target</th>
+              <th scope="col">Action rate</th>
+              <th scope="col">Keywords on target</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of monthlyRows(); track row.month) {
+              <tr>
+                <td data-label="Month">{{ formatDate(row.month, 'MMM yyyy') }}</td>
+                <td data-label="Runs" class="t-tabular">{{ row.runs }}</td>
+                <td data-label="Avg appearances" class="t-tabular">
+                  {{ row.avgSearchAppearances ?? '-' }}
+                </td>
+                <td data-label="Recruiter actions" class="t-tabular">
+                  {{ row.recruiterActions ?? '-' }}
+                </td>
+                <td data-label="Profile views" class="t-tabular">{{ row.profileViews ?? '-' }}</td>
+                <td data-label="Invites" class="t-tabular">{{ row.invitesReceived ?? '-' }}</td>
+                <td data-label="On target" class="t-tabular">{{ row.invitesOnTarget ?? '-' }}</td>
+                <td data-label="Applications" class="t-tabular">
+                  {{ row.applicationsSent ?? '-' }} sent, {{ row.applicationsViewed ?? '-' }} viewed
+                </td>
+                <td data-label="Responses" class="t-tabular">{{ row.responses ?? '-' }}</td>
+                <td data-label="Recs on target" class="t-tabular">
+                  {{ row.avgRecsOnTargetPct === null ? '-' : row.avgRecsOnTargetPct + '%' }}
+                </td>
+                <td data-label="Action rate" class="t-tabular">
+                  {{ row.avgGenuineActionRate === null ? '-' : row.avgGenuineActionRate + '%' }}
+                </td>
+                <td data-label="Keywords on target" class="t-tabular">
+                  {{ row.onTargetKeywordPct === null ? '-' : row.onTargetKeywordPct + '%' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (monthlyNeedsMore()) {
+          <p class="note t-secondary">
+            One month so far. Month on month movement needs a few more weekly runs behind it.
+          </p>
+        }
+      }
+    </section>
+
+    @if (monthlyRows().length > 0) {
+      <app-monthly-keyword-chart [months]="monthlyRows()" />
+    }
+  </div>
+}

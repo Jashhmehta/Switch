@@ -1,0 +1,339 @@
+@use 'typography' as type;
+
+.status-line {
+  margin: 0 0 var(--space-4);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+// ------------------------------------------------- what Naukri thinks I am
+// The loudest thing on the page, above every chart: raw view counts are
+// secondary to what the recommender believes this profile is.
+.classification {
+  margin-bottom: var(--space-4);
+  border-left: 4px solid var(--accent);
+}
+
+.band-label {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.band-value {
+  margin: var(--space-1) 0 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+  max-width: 60ch;
+}
+
+.band-when {
+  margin: var(--space-1) 0 0;
+}
+
+.band-change {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-weight: 600;
+  max-width: 72ch;
+}
+
+.band-change.is-quiet {
+  background: none;
+  padding: 0;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+// A reclassification is the one event this page exists to catch, so it gets
+// the whole card rather than a line inside it.
+.classification.is-changed {
+  border-left-color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.band-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.figure-label {
+  display: block;
+  color: var(--text-muted);
+}
+
+.figure-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.figure-value {
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict {
+  margin-bottom: var(--space-4);
+}
+
+// ---------------------------------------------------------------- tiles
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+// --------------------------------------------------------------- charts
+.chart-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--space-4);
+}
+
+.note {
+  margin: var(--space-3) 0 0;
+  max-width: 70ch;
+}
+
+// ------------------------------------------------------ detail sections
+.details {
+  margin-top: var(--space-4);
+}
+
+.details > .card {
+  padding: 0;
+}
+
+.summary {
+  @include type.section-title;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  cursor: pointer;
+}
+
+.summary-note {
+  font-weight: 400;
+}
+
+.section-body {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.plain-list,
+.fix-list {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.fix-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.fix {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+}
+
+.fix-text {
+  flex: 1;
+  min-width: 0;
+}
+
+// --------------------------------------------------------- the snapshot
+.facts {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.facts dt {
+  @include type.micro;
+  color: var(--text-muted);
+  padding-top: 2px;
+}
+
+.facts dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.count {
+  display: block;
+  margin-top: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+// Over Naukri's own cap, which silently truncates rather than warning.
+.count.is-over {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.chip-note {
+  margin: 0 0 var(--space-2);
+}
+
+.skill-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px var(--space-3) 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-sunk);
+  font-size: 13px;
+}
+
+.skill-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .facts {
+    grid-template-columns: 1fr;
+    gap: var(--space-1) 0;
+  }
+  .facts dd {
+    margin-bottom: var(--space-3);
+  }
+}
+
+// ---------------------------------------------------------------- tables
+.data {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--space-3);
+  font-size: 14px;
+}
+
+.data th {
+  @include type.micro;
+  text-align: left;
+  color: var(--text-muted);
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.data td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.data tr:last-child td {
+  border-bottom: none;
+}
+
+// Off target is never carried by colour alone: every row carries the words.
+.target-flag {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--good-soft);
+  color: var(--good);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.is-off-target .target-flag {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+@media (max-width: 760px) {
+  .data thead {
+    display: none;
+  }
+
+  .data,
+  .data tbody,
+  .data tr,
+  .data td {
+    display: block;
+    width: 100%;
+  }
+
+  .data tr {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data tr:last-child {
+    border-bottom: none;
+  }
+
+  .data td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+    border-bottom: none;
+  }
+
+  .data td::before {
+    content: attr(data-label);
+    flex: 0 0 120px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+}
