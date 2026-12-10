@@ -109,3 +109,39 @@
     flex: 1;
   }
 }
+
+// Two all-time totals, sitting between the page subtitle and the table. They
+// stack at phone width rather than squeezing into two narrow columns.
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (max-width: 600px) {
+  .tiles {
+    grid-template-columns: 1fr;
+  }
+}
+
+.search-bar {
+  display: flex;
+  padding-bottom: var(--space-2);
+}
+
+.search-bar .search {
+  flex: 1 1 320px;
+  max-width: 420px;
+  --mat-form-field-container-height: 44px;
+}
+
+::ng-deep .search-bar .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .search-bar .search {
+    max-width: none;
+    width: 100%;
+  }
+}

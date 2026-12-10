@@ -11,6 +11,11 @@
   </section>
 } @else {
   <div class="stack">
+    <div class="tiles">
+      <app-stat-tile label="Applications sent" [value]="applicationsSent().toString()" />
+      <app-stat-tile label="Emails sent" [value]="emailsSent().toString()" />
+    </div>
+
     @if (queue().length > 0) {
       <app-follow-up-queue [jobs]="queue()" [busyId]="busyId()" (action)="onQueueAction($event)" />
     }
@@ -26,65 +31,98 @@
           <a mat-stroked-button routerLink="/jobs">Browse jobs</a>
         </app-empty-state>
       } @else {
-        <table class="apps">
-          <thead>
-            <tr>
-              <th scope="col">Company</th>
-              <th scope="col">Role</th>
-              <th scope="col">Track</th>
-              <th scope="col">Status</th>
-              <th scope="col">
-                <button type="button" class="sort" (click)="sortBy('applied')">
-                  Applied
-                  <span class="arrow">{{ arrowFor('applied') }}</span>
-                </button>
-              </th>
-              <th scope="col">
-                <button type="button" class="sort" (click)="sortBy('days')">
-                  Days since
-                  <span class="arrow">{{ arrowFor('days') }}</span>
-                </button>
-              </th>
-              <th scope="col">Next follow up</th>
-              <th scope="col">Source</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of sortedRows(); track row.applicationId) {
-              <tr>
-                <td data-label="Company">
-                  <a [routerLink]="['/jobs', row.jobId]">{{ row.company }}</a>
-                </td>
-                <td data-label="Role">{{ row.roleTitle }}</td>
-                <td data-label="Track">{{ trackLabel(row.roleTrack) }}</td>
-                <td data-label="Status">
-                  <mat-form-field appearance="outline" class="status-cell">
-                    <mat-select
-                      [value]="row.status"
-                      [disabled]="busyId() === row.applicationId"
-                      [attr.aria-label]="'Status for ' + row.company + ', ' + row.roleTitle"
-                      (selectionChange)="changeStatus(row.applicationId, $event.value)"
-                    >
-                      @for (option of statusOptions; track option.value) {
-                        <mat-option [value]="option.value">{{ option.label }}</mat-option>
-                      }
-                    </mat-select>
-                  </mat-form-field>
-                </td>
-                <td data-label="Applied" class="t-tabular">
-                  {{ formatted(row.appliedAt) }}
-                </td>
-                <td data-label="Days since" class="t-tabular">
-                  {{ daysSince(row.appliedAt) }}
-                </td>
-                <td data-label="Next follow up" class="t-tabular">
-                  {{ row.nextFollowUpAt ? formatted(row.nextFollowUpAt) : 'None set' }}
-                </td>
-                <td data-label="Source">{{ sourceLabel(row) }}</td>
-              </tr>
+        <div class="search-bar" role="search">
+          <mat-form-field appearance="outline" class="search">
+            <mat-label>Search</mat-label>
+            <input
+              matInput
+              type="search"
+              [value]="search()"
+              (input)="onSearch($event)"
+              placeholder="Company or role title"
+            />
+            @if (search() !== '') {
+              <button
+                matSuffix
+                mat-icon-button
+                type="button"
+                aria-label="Clear the search"
+                (click)="clearSearch()"
+              >
+                <mat-icon>close</mat-icon>
+              </button>
             }
-          </tbody>
-        </table>
+          </mat-form-field>
+        </div>
+
+        @if (visibleRows().length === 0) {
+          <app-empty-state
+            icon="search_off"
+            [message]="'No applications match ' + search().trim() + '.'"
+          >
+            <button mat-stroked-button type="button" (click)="clearSearch()">Clear search</button>
+          </app-empty-state>
+        } @else {
+          <table class="apps">
+            <thead>
+              <tr>
+                <th scope="col">Company</th>
+                <th scope="col">Role</th>
+                <th scope="col">Track</th>
+                <th scope="col">Status</th>
+                <th scope="col">
+                  <button type="button" class="sort" (click)="sortBy('applied')">
+                    Applied
+                    <span class="arrow">{{ arrowFor('applied') }}</span>
+                  </button>
+                </th>
+                <th scope="col">
+                  <button type="button" class="sort" (click)="sortBy('days')">
+                    Days since
+                    <span class="arrow">{{ arrowFor('days') }}</span>
+                  </button>
+                </th>
+                <th scope="col">Next follow up</th>
+                <th scope="col">Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of visibleRows(); track row.applicationId) {
+                <tr>
+                  <td data-label="Company">
+                    <a [routerLink]="['/jobs', row.jobId]">{{ row.company }}</a>
+                  </td>
+                  <td data-label="Role">{{ row.roleTitle }}</td>
+                  <td data-label="Track">{{ trackLabel(row.roleTrack) }}</td>
+                  <td data-label="Status">
+                    <mat-form-field appearance="outline" class="status-cell">
+                      <mat-select
+                        [value]="row.status"
+                        [disabled]="busyId() === row.applicationId"
+                        [attr.aria-label]="'Status for ' + row.company + ', ' + row.roleTitle"
+                        (selectionChange)="changeStatus(row.applicationId, $event.value)"
+                      >
+                        @for (option of statusOptions; track option.value) {
+                          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
+                  </td>
+                  <td data-label="Applied" class="t-tabular">
+                    {{ formatted(row.appliedAt) }}
+                  </td>
+                  <td data-label="Days since" class="t-tabular">
+                    {{ daysSince(row.appliedAt) }}
+                  </td>
+                  <td data-label="Next follow up" class="t-tabular">
+                    {{ row.nextFollowUpAt ? formatted(row.nextFollowUpAt) : 'None set' }}
+                  </td>
+                  <td data-label="Source">{{ sourceLabel(row) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
       }
     </section>
   </div>

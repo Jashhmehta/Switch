@@ -9,6 +9,8 @@ import {
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import {
   APPLICATION_STATUS_LABELS,
@@ -27,9 +29,20 @@ import { daysSinceIso, formatDate } from '../../core/utils/date.util';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { SkeletonComponent } from '../../shared/ui/skeleton.component';
+import { StatTileComponent } from '../../shared/ui/stat-tile.component';
 import { FollowUpQueueComponent, type FollowUpAction } from './follow-up-queue.component';
 
 type SortKey = 'applied' | 'days';
+
+/**
+ * An application counts as a mail sent when it carries a recruiter email. The
+ * address is only ever written at the point of marking a job applied, and only
+ * when the mail actually went out, so this is the exact count rather than a
+ * proxy. applications.mail_drafted is false on every row and is not used.
+ */
+function hasRecruiterEmail(row: ApplicationRow): boolean {
+  return row.recruiterEmail !== null && row.recruiterEmail.trim() !== '';
+}
 
 @Component({
   selector: 'app-applications-page',
@@ -37,10 +50,13 @@ type SortKey = 'applied' | 'days';
     RouterLink,
     MatButtonModule,
     MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
     MatSelectModule,
     PageHeaderComponent,
     EmptyStateComponent,
     SkeletonComponent,
+    StatTileComponent,
     FollowUpQueueComponent,
   ],
   templateUrl: './applications.page.html',
@@ -60,6 +76,12 @@ export class ApplicationsPage {
   // Applied date descending, as the spec's default.
   protected readonly sortKey = signal<SortKey>('applied');
   protected readonly ascending = signal(false);
+
+  /**
+   * Deliberately not persisted to the URL or to storage: a search term is a
+   * glance at the table, not a view worth coming back to.
+   */
+  protected readonly search = signal('');
 
   protected readonly statusOptions = (
     Object.keys(APPLICATION_STATUS_LABELS) as ApplicationStatus[]
@@ -84,6 +106,30 @@ export class ApplicationsPage {
     const flip = this.sortKey() === 'days' ? -1 : 1;
     return rows.sort((a, b) => a.appliedAt.localeCompare(b.appliedAt) * direction * flip);
   });
+
+  /**
+   * Twenty five rows and shrinking, so the filter runs over what is already
+   * loaded. No request per keystroke, and therefore nothing to debounce.
+   */
+  protected readonly visibleRows = computed(() => {
+    const term = this.search().trim().toLowerCase();
+    const rows = this.sortedRows();
+    if (term === '') {
+      return rows;
+    }
+    return rows.filter(
+      (row) =>
+        row.company.toLowerCase().includes(term) || row.roleTitle.toLowerCase().includes(term),
+    );
+  });
+
+  /**
+   * Both tiles are all time totals and read the full result set, never the
+   * filtered one: they answer how many have been sent, so they hold still
+   * while the search box is being typed into.
+   */
+  protected readonly applicationsSent = computed(() => this.rows().length);
+  protected readonly emailsSent = computed(() => this.rows().filter(hasRecruiterEmail).length);
 
   private async load(): Promise<void> {
     this.loading.set(true);
@@ -110,6 +156,14 @@ export class ApplicationsPage {
 
   protected reload(): void {
     this.reloadToken.update((n) => n + 1);
+  }
+
+  protected onSearch(event: Event): void {
+    this.search.set((event.target as HTMLInputElement).value);
+  }
+
+  protected clearSearch(): void {
+    this.search.set('');
   }
 
   protected sortBy(key: SortKey): void {
