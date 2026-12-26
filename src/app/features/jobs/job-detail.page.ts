@@ -19,6 +19,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   JOB_SOURCE_LABELS,
   LEGIT_LABELS,
+  postingLinks,
   ROLE_TRACK_LABELS,
   type Job,
 } from '../../core/models/job.model';
@@ -38,6 +39,7 @@ import { formatDate } from '../../core/utils/date.util';
 import { ConfirmDialogComponent } from '../../shared/ui/confirm-dialog.component';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { FieldRowComponent } from '../../shared/ui/field-row.component';
+import { FoundByChipComponent } from '../../shared/ui/found-by-chip.component';
 import { FreshnessPillComponent } from '../../shared/ui/freshness-pill.component';
 import { ScoreBadgeComponent } from '../../shared/ui/score-badge.component';
 import { StatusChipComponent } from '../../shared/ui/status-chip.component';
@@ -57,6 +59,7 @@ import { DismissDialogComponent } from './dismiss-dialog.component';
     MatTooltipModule,
     EmptyStateComponent,
     FieldRowComponent,
+    FoundByChipComponent,
     FreshnessPillComponent,
     ScoreBadgeComponent,
     StatusChipComponent,
@@ -233,6 +236,15 @@ export class JobDetailPage {
     const job = this.job();
     return job ? ROLE_TRACK_LABELS[job.roleTrack] : '';
   });
+
+  /** Where to apply and where it was listed, resolved in one place. */
+  private readonly links = computed(() =>
+    postingLinks(this.job()?.applyLink ?? null, this.job()?.listingUrl ?? null),
+  );
+
+  protected readonly primaryLink = computed(() => this.links().primary);
+  protected readonly primaryLinkLabel = computed(() => this.links().primaryLabel);
+  protected readonly secondaryLink = computed(() => this.links().secondary);
 
   protected readonly sourceLabel = computed(() => {
     const job = this.job();

@@ -1,6 +1,7 @@
 import type { Params } from '@angular/router';
 import {
   DEFAULT_JOB_FILTERS,
+  type FoundBy,
   type FreshnessWindow,
   type JobFilters,
   type JobSort,
@@ -26,7 +27,8 @@ const TRACKS: readonly (RoleTrack | 'all')[] = ['all', 'SE', 'BA'];
 const FRESHNESS: readonly FreshnessWindow[] = ['any', '1', '3', '7', '14'];
 const SCORES: readonly MinScore[] = ['any', '60', '70', '75'];
 const STATUSES: readonly StatusFilter[] = ['all', 'not_applied', 'applied', 'active'];
-const SOURCES: readonly (JobSource | 'all')[] = ['all', 'routine', 'manual'];
+const SOURCES: readonly (JobSource | 'all')[] = ['all', 'routine', 'manual', 'muse', 'naukri'];
+const FOUND_BY: readonly (FoundBy | 'all')[] = ['all', 'claude', 'muse'];
 const SORTS: readonly JobSort[] = ['posted', 'score', 'captured'];
 
 export function filtersFromParams(params: Params): JobFilters {
@@ -37,6 +39,7 @@ export function filtersFromParams(params: Params): JobFilters {
     minScore: pick(params['score'], SCORES, DEFAULT_JOB_FILTERS.minScore),
     status: pick(params['status'], STATUSES, DEFAULT_JOB_FILTERS.status),
     source: pick(params['source'], SOURCES, DEFAULT_JOB_FILTERS.source),
+    foundBy: pick(params['found'], FOUND_BY, DEFAULT_JOB_FILTERS.foundBy),
     search: typeof search === 'string' ? search : DEFAULT_JOB_FILTERS.search,
     sort: pick(params['sort'], SORTS, DEFAULT_JOB_FILTERS.sort),
   };
@@ -51,6 +54,7 @@ export function paramsFromFilters(filters: JobFilters): Params {
     score: filters.minScore === d.minScore ? null : filters.minScore,
     status: filters.status === d.status ? null : filters.status,
     source: filters.source === d.source ? null : filters.source,
+    found: filters.foundBy === d.foundBy ? null : filters.foundBy,
     q: filters.search.trim().length === 0 ? null : filters.search.trim(),
     sort: filters.sort === d.sort ? null : filters.sort,
   };

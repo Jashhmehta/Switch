@@ -14,6 +14,8 @@
     <div class="tiles">
       <app-stat-tile label="Applications sent" [value]="applicationsSent().toString()" />
       <app-stat-tile label="Emails sent" [value]="emailsSent().toString()" />
+      <app-stat-tile label="Jobs found by Claude" [value]="foundByCounts()['claude'].toString()" />
+      <app-stat-tile label="Jobs found by Muse" [value]="foundByCounts()['muse'].toString()" />
     </div>
 
     @if (queue().length > 0) {
@@ -84,6 +86,7 @@
                 </th>
                 <th scope="col">Next follow up</th>
                 <th scope="col">Source</th>
+                <th scope="col">Posting</th>
               </tr>
             </thead>
             <tbody>
@@ -117,7 +120,30 @@
                   <td data-label="Next follow up" class="t-tabular">
                     {{ row.nextFollowUpAt ? formatted(row.nextFollowUpAt) : 'None set' }}
                   </td>
-                  <td data-label="Source">{{ sourceLabel(row) }}</td>
+                  <td data-label="Source">
+                    <span class="source-cell">
+                      {{ sourceLabel(row) }}
+                      @if (row.foundBy; as found) {
+                        <app-found-by-chip [foundBy]="found" />
+                      }
+                    </span>
+                  </td>
+                  <td data-label="Posting">
+                    @if (links(row); as link) {
+                      <span class="links-cell">
+                        @if (link.primary; as primary) {
+                          <a [href]="primary" target="_blank" rel="noopener">
+                            {{ link.primaryLabel }}
+                          </a>
+                        } @else {
+                          <span class="t-secondary">No link</span>
+                        }
+                        @if (link.secondary; as listing) {
+                          <a [href]="listing" target="_blank" rel="noopener">View listing</a>
+                        }
+                      </span>
+                    }
+                  </td>
                 </tr>
               }
             </tbody>

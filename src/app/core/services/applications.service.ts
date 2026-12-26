@@ -7,7 +7,7 @@ import {
   type ApplicationRow,
   type ApplicationStatus,
 } from '../models/application.model';
-import type { Job, JobSource, RoleTrack } from '../models/job.model';
+import { isFoundBy, type Job, type JobSource, type RoleTrack } from '../models/job.model';
 import { isoPlusDays, todayIso } from '../utils/date.util';
 import { mapJob } from './jobs.service';
 import { ToastService } from './toast.service';
@@ -19,7 +19,9 @@ import { ToastService } from './toast.service';
  */
 const APPLICATION_LIST_SELECT =
   'id, job_id, status, applied_at, next_follow_up_at, recruiter_name, ' +
-  'recruiter_email, mail_drafted, jobs!inner(company, role_title, role_track, source, source_site)';
+  'recruiter_email, mail_drafted, ' +
+  'jobs!inner(company, role_title, role_track, source, source_site, ' +
+  'apply_link, listing_url, found_by)';
 
 interface ApplicationListRow {
   id: string;
@@ -36,6 +38,9 @@ interface ApplicationListRow {
     role_track: RoleTrack;
     source: JobSource;
     source_site: string | null;
+    apply_link: string | null;
+    listing_url: string | null;
+    found_by: string | null;
   };
 }
 
@@ -51,6 +56,10 @@ function mapApplicationRow(row: ApplicationListRow): ApplicationRow {
     nextFollowUpAt: row.next_follow_up_at,
     source: row.jobs.source,
     sourceSite: row.jobs.source_site,
+    applyLink: row.jobs.apply_link,
+    listingUrl: row.jobs.listing_url,
+    // found_by is plain text in Postgres, so the value is checked not cast.
+    foundBy: isFoundBy(row.jobs.found_by) ? row.jobs.found_by : null,
     recruiterName: row.recruiter_name,
     recruiterEmail: row.recruiter_email,
     mailDrafted: row.mail_drafted,
@@ -165,7 +174,7 @@ export class ApplicationsService {
     if (error) {
       throw new Error(this.toast.fromError('Could not load the follow up queue', error));
     }
-    return (data ?? []).map(mapJob);
+    return (data ?? []).map((row) => mapJob(row));
   }
 
   async list(): Promise<ApplicationRow[]> {

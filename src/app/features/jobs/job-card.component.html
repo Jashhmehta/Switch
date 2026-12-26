@@ -25,6 +25,9 @@
     } @else {
       <span class="source t-micro">{{ sourceLabel() }}</span>
     }
+    @if (job().foundBy; as found) {
+      <app-found-by-chip [foundBy]="found" />
+    }
     @if (job().applicationStatus; as status) {
       <app-status-chip [status]="status" />
     }

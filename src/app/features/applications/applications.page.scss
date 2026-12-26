@@ -110,18 +110,27 @@
   }
 }
 
-// Two all-time totals, sitting between the page subtitle and the table. They
-// stack at phone width rather than squeezing into two narrow columns.
+// All-time totals, sitting between the page subtitle and the table. They
+// reflow rather than squeezing into four narrow columns on a phone.
 .tiles {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: var(--space-4);
 }
 
-@media (max-width: 600px) {
-  .tiles {
-    grid-template-columns: 1fr;
-  }
+.source-cell,
+.links-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.links-cell a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
 }
 
 .search-bar {

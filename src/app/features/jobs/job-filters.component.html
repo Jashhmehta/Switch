@@ -56,6 +56,15 @@
   </mat-form-field>
 
   <mat-form-field appearance="outline">
+    <mat-label>Found by</mat-label>
+    <mat-select [value]="filters().foundBy" (selectionChange)="emit({ foundBy: $event.value })">
+      @for (option of foundByOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
     <mat-label>Sort</mat-label>
     <mat-select [value]="filters().sort" (selectionChange)="emit({ sort: $event.value })">
       @for (option of sortOptions; track option.value) {

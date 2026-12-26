@@ -157,6 +157,67 @@ export type Database = {
         }
         Relationships: []
       }
+      company_boards: {
+        Row: {
+          board_url: string | null
+          check_failures: number
+          company: string | null
+          created_at: string
+          id: string
+          india_presence: boolean | null
+          is_live: boolean
+          jobs_recorded: number
+          jobs_seen: number
+          last_checked_at: string | null
+          last_job_recorded_at: string | null
+          last_ok_at: string | null
+          notes: string | null
+          owner_id: string
+          platform: string
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          board_url?: string | null
+          check_failures?: number
+          company?: string | null
+          created_at?: string
+          id?: string
+          india_presence?: boolean | null
+          is_live?: boolean
+          jobs_recorded?: number
+          jobs_seen?: number
+          last_checked_at?: string | null
+          last_job_recorded_at?: string | null
+          last_ok_at?: string | null
+          notes?: string | null
+          owner_id: string
+          platform: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          board_url?: string | null
+          check_failures?: number
+          company?: string | null
+          created_at?: string
+          id?: string
+          india_presence?: boolean | null
+          is_live?: boolean
+          jobs_recorded?: number
+          jobs_seen?: number
+          last_checked_at?: string | null
+          last_job_recorded_at?: string | null
+          last_ok_at?: string | null
+          notes?: string | null
+          owner_id?: string
+          platform?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       education: {
         Row: {
           created_at: string
@@ -421,6 +482,7 @@ export type Database = {
           dismissed_at: string | null
           dismissed_reason: string | null
           experience_required: string | null
+          found_by: string | null
           gaps: string | null
           id: string
           is_active: boolean
@@ -430,6 +492,7 @@ export type Database = {
           last_checked_at: string | null
           legit: Database["public"]["Enums"]["legit_status"] | null
           legit_note: string | null
+          listing_url: string | null
           location: string | null
           owner_id: string
           posted_at: string | null
@@ -437,11 +500,15 @@ export type Database = {
           recruiter_name: string | null
           role_title: string
           role_track: Database["public"]["Enums"]["role_track"]
+          run_id: string | null
           salary_range: string | null
           score_breakdown: Json | null
           source: Database["public"]["Enums"]["job_source"]
           source_site: string | null
           updated_at: string
+          verification_method: string | null
+          verification_state: string
+          verified_at: string | null
           why_fit: string | null
           work_mode: string | null
         }
@@ -458,6 +525,7 @@ export type Database = {
           dismissed_at?: string | null
           dismissed_reason?: string | null
           experience_required?: string | null
+          found_by?: never
           gaps?: string | null
           id?: string
           is_active?: boolean
@@ -467,6 +535,7 @@ export type Database = {
           last_checked_at?: string | null
           legit?: Database["public"]["Enums"]["legit_status"] | null
           legit_note?: string | null
+          listing_url?: string | null
           location?: string | null
           owner_id?: string
           posted_at?: string | null
@@ -474,11 +543,15 @@ export type Database = {
           recruiter_name?: string | null
           role_title: string
           role_track: Database["public"]["Enums"]["role_track"]
+          run_id?: string | null
           salary_range?: string | null
           score_breakdown?: Json | null
           source: Database["public"]["Enums"]["job_source"]
           source_site?: string | null
           updated_at?: string
+          verification_method?: string | null
+          verification_state?: string
+          verified_at?: string | null
           why_fit?: string | null
           work_mode?: string | null
         }
@@ -494,6 +567,7 @@ export type Database = {
           dismissed_at?: string | null
           dismissed_reason?: string | null
           experience_required?: string | null
+          found_by?: never
           gaps?: string | null
           id?: string
           is_active?: boolean
@@ -503,6 +577,7 @@ export type Database = {
           last_checked_at?: string | null
           legit?: Database["public"]["Enums"]["legit_status"] | null
           legit_note?: string | null
+          listing_url?: string | null
           location?: string | null
           owner_id?: string
           posted_at?: string | null
@@ -510,15 +585,34 @@ export type Database = {
           recruiter_name?: string | null
           role_title?: string
           role_track?: Database["public"]["Enums"]["role_track"]
+          run_id?: string | null
           salary_range?: string | null
           score_breakdown?: Json | null
           source?: Database["public"]["Enums"]["job_source"]
           source_site?: string | null
           updated_at?: string
+          verification_method?: string | null
+          verification_state?: string
+          verified_at?: string | null
           why_fit?: string | null
           work_mode?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "jobs_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "sweep_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "v_sweep_run_summary"
+            referencedColumns: ["run_id"]
+          },
+        ]
       }
       naukri_applications: {
         Row: {
@@ -1088,6 +1182,280 @@ export type Database = {
         }
         Relationships: []
       }
+      sweep_run_gates: {
+        Row: {
+          created_at: string
+          examples: string[] | null
+          gate_code: string
+          gate_label: string | null
+          id: string
+          owner_id: string
+          rejected_count: number
+          run_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          examples?: string[] | null
+          gate_code: string
+          gate_label?: string | null
+          id?: string
+          owner_id: string
+          rejected_count?: number
+          run_id: string
+        }
+        Update: {
+          created_at?: string
+          examples?: string[] | null
+          gate_code?: string
+          gate_label?: string | null
+          id?: string
+          owner_id?: string
+          rejected_count?: number
+          run_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sweep_run_gates_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "sweep_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sweep_run_gates_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "v_sweep_run_summary"
+            referencedColumns: ["run_id"]
+          },
+        ]
+      }
+      sweep_run_queries: {
+        Row: {
+          candidates_kept: number | null
+          created_at: string
+          id: string
+          owner_id: string
+          query_text: string
+          results_scanned: number | null
+          run_id: string
+          site: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          candidates_kept?: number | null
+          created_at?: string
+          id?: string
+          owner_id: string
+          query_text: string
+          results_scanned?: number | null
+          run_id: string
+          site?: string | null
+        }
+        Update: {
+          candidates_kept?: number | null
+          created_at?: string
+          id?: string
+          owner_id?: string
+          query_text?: string
+          results_scanned?: number | null
+          run_id?: string
+          site?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sweep_run_queries_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "sweep_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sweep_run_queries_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "v_sweep_run_summary"
+            referencedColumns: ["run_id"]
+          },
+        ]
+      }
+      sweep_run_sources: {
+        Row: {
+          best_score: number | null
+          block_reason: string | null
+          blocked: boolean
+          candidates_found: number | null
+          created_at: string
+          duplicates: number | null
+          id: string
+          notes: string | null
+          owner_id: string
+          recorded: number | null
+          run_id: string
+          searched: boolean
+          site: string
+        }
+        ComputedFields: never
+        Insert: {
+          best_score?: number | null
+          block_reason?: string | null
+          blocked?: boolean
+          candidates_found?: number | null
+          created_at?: string
+          duplicates?: number | null
+          id?: string
+          notes?: string | null
+          owner_id: string
+          recorded?: number | null
+          run_id: string
+          searched?: boolean
+          site: string
+        }
+        Update: {
+          best_score?: number | null
+          block_reason?: string | null
+          blocked?: boolean
+          candidates_found?: number | null
+          created_at?: string
+          duplicates?: number | null
+          id?: string
+          notes?: string | null
+          owner_id?: string
+          recorded?: number | null
+          run_id?: string
+          searched?: boolean
+          site?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sweep_run_sources_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "sweep_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sweep_run_sources_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "v_sweep_run_summary"
+            referencedColumns: ["run_id"]
+          },
+        ]
+      }
+      sweep_runs: {
+        Row: {
+          blockers: string[] | null
+          candidates_screened: number | null
+          candidates_seen: number | null
+          count_45_59: number | null
+          count_60_plus: number | null
+          count_under_45: number | null
+          created_at: string
+          dismissed_same_run: number | null
+          duplicates_skipped: number | null
+          duration_sec: number | null
+          finished_at: string | null
+          gate_rejected: number | null
+          id: string
+          new_board_slugs: string[] | null
+          notes: string | null
+          owner_id: string
+          prompt_version: string
+          qualified: number | null
+          ran_on: string
+          raw: Json | null
+          recorded: number | null
+          role_track: Database["public"]["Enums"]["role_track"]
+          score_avg: number | null
+          score_max: number | null
+          score_min: number | null
+          searches_run: number | null
+          self_critique: string | null
+          sites_productive: string[] | null
+          sites_searched: string[] | null
+          source: Database["public"]["Enums"]["job_source"]
+          started_at: string
+          sweep_code: string
+          sweep_label: string | null
+          zero_result: boolean | null
+        }
+        ComputedFields: never
+        Insert: {
+          blockers?: string[] | null
+          candidates_screened?: number | null
+          candidates_seen?: number | null
+          count_45_59?: number | null
+          count_60_plus?: number | null
+          count_under_45?: number | null
+          created_at?: string
+          dismissed_same_run?: number | null
+          duplicates_skipped?: number | null
+          duration_sec?: number | null
+          finished_at?: string | null
+          gate_rejected?: number | null
+          id?: string
+          new_board_slugs?: string[] | null
+          notes?: string | null
+          owner_id: string
+          prompt_version: string
+          qualified?: number | null
+          ran_on?: string
+          raw?: Json | null
+          recorded?: number | null
+          role_track?: Database["public"]["Enums"]["role_track"]
+          score_avg?: number | null
+          score_max?: number | null
+          score_min?: number | null
+          searches_run?: number | null
+          self_critique?: string | null
+          sites_productive?: string[] | null
+          sites_searched?: string[] | null
+          source: Database["public"]["Enums"]["job_source"]
+          started_at?: string
+          sweep_code: string
+          sweep_label?: string | null
+          zero_result?: never
+        }
+        Update: {
+          blockers?: string[] | null
+          candidates_screened?: number | null
+          candidates_seen?: number | null
+          count_45_59?: number | null
+          count_60_plus?: number | null
+          count_under_45?: number | null
+          created_at?: string
+          dismissed_same_run?: number | null
+          duplicates_skipped?: number | null
+          duration_sec?: number | null
+          finished_at?: string | null
+          gate_rejected?: number | null
+          id?: string
+          new_board_slugs?: string[] | null
+          notes?: string | null
+          owner_id?: string
+          prompt_version?: string
+          qualified?: number | null
+          ran_on?: string
+          raw?: Json | null
+          recorded?: number | null
+          role_track?: Database["public"]["Enums"]["role_track"]
+          score_avg?: number | null
+          score_max?: number | null
+          score_min?: number | null
+          searches_run?: number | null
+          self_critique?: string | null
+          sites_productive?: string[] | null
+          sites_searched?: string[] | null
+          source?: Database["public"]["Enums"]["job_source"]
+          started_at?: string
+          sweep_code?: string
+          sweep_label?: string | null
+          zero_result?: never
+        }
+        Relationships: []
+      }
     }
     Views: {
       v_dismissal_quality: {
@@ -1326,6 +1694,125 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      v_sweep_gate_pressure: {
+        Row: {
+          gate_code: string | null
+          gate_label: string | null
+          owner_id: string | null
+          prompt_version: string | null
+          runs_hit: number | null
+          share_pct: number | null
+          sweep_code: string | null
+          total_rejected: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_sweep_prompt_versions: {
+        Row: {
+          applied: number | null
+          apply_rate_pct: number | null
+          avg_score: number | null
+          dismiss_rate_pct: number | null
+          dismissed: number | null
+          first_run: string | null
+          last_run: string | null
+          owner_id: string | null
+          prompt_version: string | null
+          recorded: number | null
+          recorded_per_run: number | null
+          runs: number | null
+          sweep_code: string | null
+          zero_result_runs: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_sweep_query_yield: {
+        Row: {
+          candidates_kept: number | null
+          keep_pct: number | null
+          owner_id: string | null
+          query_text: string | null
+          results_scanned: number | null
+          sweep_code: string | null
+          times_run: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_sweep_run_summary: {
+        Row: {
+          applied: number | null
+          apply_rate_pct: number | null
+          blockers: string[] | null
+          candidates_screened: number | null
+          candidates_seen: number | null
+          count_60_plus: number | null
+          dismiss_rate_pct: number | null
+          dismissed: number | null
+          duplicate_pct: number | null
+          duplicates_skipped: number | null
+          duration_sec: number | null
+          gate_rejected: number | null
+          jobs_linked: number | null
+          new_board_slugs: string[] | null
+          notes: string | null
+          owner_id: string | null
+          prompt_version: string | null
+          qualified: number | null
+          ran_on: string | null
+          recorded: number | null
+          role_track: Database["public"]["Enums"]["role_track"] | null
+          run_id: string | null
+          score_avg: number | null
+          score_max: number | null
+          self_critique: string | null
+          source: Database["public"]["Enums"]["job_source"] | null
+          started_at: string | null
+          sweep_code: string | null
+          sweep_label: string | null
+          yield_pct: number | null
+          zero_result: boolean | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_sweep_source_yield: {
+        Row: {
+          best_score: number | null
+          candidates_found: number | null
+          conversion_pct: number | null
+          duplicates: number | null
+          owner_id: string | null
+          recorded: number | null
+          runs_blocked: number | null
+          runs_searched: number | null
+          site: string | null
+          sweep_code: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_sweep_weekly: {
+        Row: {
+          applied: number | null
+          apply_rate_pct: number | null
+          avg_score: number | null
+          candidates_seen: number | null
+          dismissed: number | null
+          jobs_linked: number | null
+          owner_id: string | null
+          recorded: number | null
+          runs: number | null
+          sweep_code: string | null
+          week_of: string | null
+          yield_pct: number | null
+          zero_result_runs: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       add_manual_job: {
@@ -1377,7 +1864,7 @@ export type Database = {
         | "offer"
         | "rejected"
         | "withdrawn"
-      job_source: "routine" | "manual"
+      job_source: "routine" | "manual" | "muse" | "naukri"
       legit_status: "verified" | "probably_genuine" | "unverified"
       role_track: "SE" | "BA"
     }
@@ -1515,7 +2002,7 @@ export const Constants = {
         "rejected",
         "withdrawn",
       ],
-      job_source: ["routine", "manual"],
+      job_source: ["routine", "manual", "muse", "naukri"],
       legit_status: ["verified", "probably_genuine", "unverified"],
       role_track: ["SE", "BA"],
     },
