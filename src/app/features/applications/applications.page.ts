@@ -19,14 +19,18 @@ import {
 } from '../../core/models/application.model';
 import {
   JOB_SOURCE_LABELS,
+  postingLinks,
   ROLE_TRACK_LABELS,
   type Job,
+  type PostingLinks,
   type RoleTrack,
 } from '../../core/models/job.model';
 import { ApplicationsService } from '../../core/services/applications.service';
+import { JobsService } from '../../core/services/jobs.service';
 import { ToastService } from '../../core/services/toast.service';
 import { daysSinceIso, formatDate } from '../../core/utils/date.util';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
+import { FoundByChipComponent } from '../../shared/ui/found-by-chip.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { SkeletonComponent } from '../../shared/ui/skeleton.component';
 import { StatTileComponent } from '../../shared/ui/stat-tile.component';
@@ -55,6 +59,7 @@ function hasRecruiterEmail(row: ApplicationRow): boolean {
     MatSelectModule,
     PageHeaderComponent,
     EmptyStateComponent,
+    FoundByChipComponent,
     SkeletonComponent,
     StatTileComponent,
     FollowUpQueueComponent,
@@ -65,6 +70,7 @@ function hasRecruiterEmail(row: ApplicationRow): boolean {
 })
 export class ApplicationsPage {
   private readonly applications = inject(ApplicationsService);
+  private readonly jobs = inject(JobsService);
   private readonly toast = inject(ToastService);
 
   protected readonly rows = signal<ApplicationRow[]>([]);
@@ -72,6 +78,9 @@ export class ApplicationsPage {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly busyId = signal<string | null>(null);
+
+  /** Jobs found per sweep, all time. Counted on jobs, not on applications. */
+  protected readonly foundByCounts = signal<Record<string, number>>({ claude: 0, muse: 0 });
 
   // Applied date descending, as the spec's default.
   protected readonly sortKey = signal<SortKey>('applied');
@@ -135,12 +144,14 @@ export class ApplicationsPage {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const [rows, queue] = await Promise.all([
+      const [rows, queue, foundBy] = await Promise.all([
         this.applications.list(),
         this.applications.followUpQueue(),
+        this.jobs.countsByFoundBy(),
       ]);
       this.rows.set(rows);
       this.queue.set(queue);
+      this.foundByCounts.set(foundBy);
     } catch (cause) {
       this.rows.set([]);
       this.queue.set([]);
@@ -217,6 +228,11 @@ export class ApplicationsPage {
 
   protected sourceLabel(row: ApplicationRow): string {
     return row.sourceSite ?? JOB_SOURCE_LABELS[row.source];
+  }
+
+  /** Same one or two links as the job detail page, from the same helper. */
+  protected links(row: ApplicationRow): PostingLinks {
+    return postingLinks(row.applyLink, row.listingUrl);
   }
 
   protected formatted(iso: string): string {

@@ -1,5 +1,5 @@
 import type { Database } from '../supabase/database.types';
-import type { JobSource, RoleTrack } from './job.model';
+import type { FoundBy, JobSource, RoleTrack } from './job.model';
 
 // Taken from the generated enum so a change in the database shows up here as a
 // compile error rather than as a wrong string at runtime.
@@ -44,6 +44,10 @@ export interface ApplicationRow {
   nextFollowUpAt: string | null;
   source: JobSource;
   sourceSite: string | null;
+  /** Where the posting lives, so an applied job still shows its origin. */
+  applyLink: string | null;
+  listingUrl: string | null;
+  foundBy: FoundBy | null;
   recruiterName: string | null;
   recruiterEmail: string | null;
   mailDrafted: boolean;

@@ -30,6 +30,10 @@ export interface Job {
   postedAt: string | null; // ISO date
   capturedAt: string;
   applyLink: string | null;
+  /** Where the job was first seen: the LinkedIn post, the Naukri posting. */
+  listingUrl: string | null;
+  /** Generated in Postgres from source. Never written from here. */
+  foundBy: FoundBy | null;
   jdResponsibilities: string | null;
   jdRequirements: string | null;
   jdRaw: string | null;
@@ -61,7 +65,96 @@ export const ROLE_TRACK_LABELS: Readonly<Record<RoleTrack, string>> = {
 export const JOB_SOURCE_LABELS: Readonly<Record<JobSource, string>> = {
   routine: 'Routine',
   manual: 'Manual',
+  muse: 'Muse',
+  naukri: 'Naukri',
 };
+
+/**
+ * jobs.found_by, a generated column: routine and manual are Claude's sweeps,
+ * muse and naukri are Muse's. Typed as a union rather than read back as bare
+ * text so a new value in the database shows up here as a compile error.
+ *
+ * It is a plain text column, so the database cannot promise it is one of
+ * these three. isFoundBy guards the value before it is trusted.
+ */
+export type FoundBy = 'claude' | 'muse' | 'other';
+
+export const FOUND_BY_LABELS: Readonly<Record<FoundBy, string>> = {
+  claude: 'Claude',
+  muse: 'Muse',
+  other: 'Other',
+};
+
+export function isFoundBy(value: unknown): value is FoundBy {
+  return value === 'claude' || value === 'muse' || value === 'other';
+}
+
+/**
+ * Which sources roll up into each found_by value. The mapping lives in the
+ * generated column; this mirrors it so the list can be narrowed server side,
+ * because v_jobs does not expose found_by to filter on.
+ */
+export const FOUND_BY_SOURCES: Readonly<Record<FoundBy, readonly JobSource[]>> = {
+  claude: ['routine', 'manual'],
+  muse: ['muse', 'naukri'],
+  other: [],
+};
+
+/**
+ * Whether two links point at the same place for the reader's purposes.
+ * The query string and a trailing slash are dropped, so a Naukri URL that
+ * carries a tracking parameter on one column and not the other is still one
+ * link rather than two that look identical.
+ */
+export function sameDestination(a: string | null, b: string | null): boolean {
+  if (a === null || b === null) {
+    return false;
+  }
+  return normaliseLink(a) === normaliseLink(b);
+}
+
+function normaliseLink(value: string): string {
+  const withoutQuery = value.trim().split(/[?#]/)[0];
+  return withoutQuery.replace(/\/+$/, '').toLowerCase();
+}
+
+/**
+ * The one or two links a posting is worth showing, worked out once so the
+ * job detail page and the applications table cannot disagree.
+ *
+ * Applying is the primary action whenever there is somewhere to apply. The
+ * listing only earns a second button when it genuinely goes somewhere else:
+ * Naukri writes the same URL into both columns, and most older rows have no
+ * listing_url at all.
+ */
+export interface PostingLinks {
+  primary: string | null;
+  primaryLabel: 'Apply' | 'Open posting' | 'View listing';
+  secondary: string | null;
+}
+
+export function postingLinks(applyLink: string | null, listingUrl: string | null): PostingLinks {
+  const apply = cleanLink(applyLink);
+  const listing = cleanLink(listingUrl);
+  const both = apply !== null && listing !== null && !sameDestination(apply, listing);
+
+  if (both) {
+    return { primary: apply, primaryLabel: 'Apply', secondary: listing };
+  }
+  if (apply !== null) {
+    return { primary: apply, primaryLabel: 'Open posting', secondary: null };
+  }
+  return { primary: listing, primaryLabel: 'View listing', secondary: null };
+}
+
+/** Null, or a string of nothing but spaces, is no link at all. */
+export function cleanLink(value: string | null): string | null {
+  if (value === null) {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed === '' ? null : trimmed;
+}
 
 export const LEGIT_LABELS: Readonly<Record<LegitStatus, string>> = {
   verified: 'Verified',
@@ -81,6 +174,7 @@ export interface JobFilters {
   minScore: MinScore;
   status: StatusFilter;
   source: JobSource | 'all';
+  foundBy: FoundBy | 'all';
   search: string;
   sort: JobSort;
 }
@@ -91,6 +185,7 @@ export const DEFAULT_JOB_FILTERS: JobFilters = {
   minScore: 'any',
   status: 'not_applied',
   source: 'all',
+  foundBy: 'all',
   search: '',
   sort: 'posted',
 };

@@ -2,7 +2,14 @@ import { inject, Injectable, signal } from '@angular/core';
 import { supabase } from '../supabase/supabase.client';
 import type { VJobRow } from '../supabase/v-jobs.row';
 import { ACTIVE_STATUSES } from '../models/application.model';
-import type { Job, JobFilters, ScoreBreakdown } from '../models/job.model';
+import {
+  FOUND_BY_SOURCES,
+  isFoundBy,
+  type FoundBy,
+  type Job,
+  type JobFilters,
+  type ScoreBreakdown,
+} from '../models/job.model';
 import { reasonLabel } from '../dismissal-reasons';
 import { toIsoDate } from '../utils/date.util';
 import { ToastService } from './toast.service';
@@ -24,8 +31,34 @@ function readScoreBreakdown(value: unknown): ScoreBreakdown | null {
   return value as ScoreBreakdown;
 }
 
+/**
+ * listing_url and found_by live on the jobs table and v_jobs does not select
+ * them, so they are fetched in one extra request per list and merged in by
+ * id rather than one request per card.
+ */
+interface JobExtras {
+  listingUrl: string | null;
+  foundBy: FoundBy | null;
+}
+
+interface JobExtrasRow {
+  id: string;
+  listing_url: string | null;
+  found_by: string | null;
+}
+
+const NO_EXTRAS: JobExtras = { listingUrl: null, foundBy: null };
+
+function readExtras(row: JobExtrasRow): JobExtras {
+  return {
+    listingUrl: row.listing_url,
+    // A plain text column, so the value is checked rather than cast.
+    foundBy: isFoundBy(row.found_by) ? row.found_by : null,
+  };
+}
+
 /** Maps one v_jobs row to the domain model. The only mapping in the app. */
-export function mapJob(row: VJobRow): Job {
+export function mapJob(row: VJobRow, extras: JobExtras = NO_EXTRAS): Job {
   return {
     id: row.id,
     source: row.source,
@@ -41,6 +74,8 @@ export function mapJob(row: VJobRow): Job {
     postedAt: row.posted_at,
     capturedAt: row.captured_at,
     applyLink: row.apply_link,
+    listingUrl: extras.listingUrl,
+    foundBy: extras.foundBy,
     jdResponsibilities: row.jd_responsibilities,
     jdRequirements: row.jd_requirements,
     jdRaw: row.jd_raw,
@@ -109,6 +144,12 @@ export class JobsService {
     if (filters.source !== 'all') {
       query = query.eq('source', filters.source);
     }
+    if (filters.foundBy !== 'all') {
+      // v_jobs has no found_by column to filter on, but the generated column
+      // is a pure function of source, so the equivalent filter is expressible
+      // without touching the view.
+      query = query.in('source', [...FOUND_BY_SOURCES[filters.foundBy]]);
+    }
     if (filters.freshness !== 'any') {
       // coalesce(posted_at, captured_at::date) >= cutoff, written the only way
       // PostgREST can express it. A job whose posting stated no date still
@@ -162,6 +203,34 @@ export class JobsService {
     return query;
   }
 
+  /**
+   * The two columns v_jobs does not carry, keyed by job id. One request for
+   * the whole list; an empty list of ids skips it entirely.
+   */
+  private async extrasFor(ids: string[]): Promise<Map<string, JobExtras>> {
+    if (ids.length === 0) {
+      return new Map();
+    }
+    const { data, error } = await supabase
+      .from('jobs')
+      .select('id, listing_url, found_by')
+      .in('id', ids)
+      .returns<JobExtrasRow[]>();
+
+    if (error) {
+      // The list is still worth showing without the badge and the listing
+      // link, so this is reported and not thrown.
+      this.toast.fromError('Could not load where these jobs came from', error);
+      return new Map();
+    }
+    return new Map((data ?? []).map((row) => [row.id, readExtras(row)]));
+  }
+
+  private async withExtras(rows: VJobRow[]): Promise<Job[]> {
+    const extras = await this.extrasFor(rows.map((row) => row.id));
+    return rows.map((row) => mapJob(row, extras.get(row.id) ?? NO_EXTRAS));
+  }
+
   /** The list proper: dismissed jobs are left out. */
   async list(filters: JobFilters): Promise<Job[]> {
     const { data, error } = await this.filtered(filters)
@@ -170,7 +239,31 @@ export class JobsService {
     if (error) {
       throw new Error(this.toast.fromError('Could not load jobs', error));
     }
-    return (data ?? []).map(mapJob);
+    return this.withExtras(data ?? []);
+  }
+
+  /**
+   * How many jobs each sweep found, all time. Counted on the jobs table,
+   * which is where the generated column lives. Head requests, so only the
+   * count comes back over the wire.
+   */
+  async countsByFoundBy(): Promise<Record<FoundBy, number>> {
+    const keys: FoundBy[] = ['claude', 'muse'];
+    const results = await Promise.all(
+      keys.map((key) =>
+        supabase.from('jobs').select('id', { count: 'exact', head: true }).eq('found_by', key),
+      ),
+    );
+
+    const counts: Record<FoundBy, number> = { claude: 0, muse: 0, other: 0 };
+    results.forEach((result, index) => {
+      if (result.error) {
+        this.toast.fromError('Could not count jobs by source', result.error);
+        return;
+      }
+      counts[keys[index]] = result.count ?? 0;
+    });
+    return counts;
   }
 
   /**
@@ -189,7 +282,7 @@ export class JobsService {
     if (error) {
       throw new Error(this.toast.fromError('Could not load dismissed jobs', error));
     }
-    return (data ?? []).map(mapJob);
+    return this.withExtras(data ?? []);
   }
 
   /**
@@ -244,7 +337,11 @@ export class JobsService {
     if (error) {
       throw new Error(this.toast.fromError('Could not load the job', error));
     }
-    return data ? mapJob(data) : null;
+    if (!data) {
+      return null;
+    }
+    const extras = await this.extrasFor([data.id]);
+    return mapJob(data, extras.get(data.id) ?? NO_EXTRAS);
   }
 
   /** Counts by application status, with 'not_applied' for jobs with none. */

@@ -92,6 +92,11 @@
         <app-field-row label="Posted" [value]="postedLabel()" />
         <app-field-row label="Captured" [value]="capturedLabel()" />
         <app-field-row label="Source" [value]="sourceLabel()" />
+        @if (j.foundBy; as found) {
+          <app-field-row label="Found by">
+            <app-found-by-chip [foundBy]="found" />
+          </app-field-row>
+        }
         <app-field-row label="Source site" [value]="j.sourceSite ?? 'Not stated'" />
         <app-field-row label="Company type" [value]="j.companyType ?? 'Not stated'" />
         <app-field-row label="Salary range" [value]="j.salaryRange ?? 'Not stated'" />
@@ -106,13 +111,19 @@
       <section class="card actions">
         <h2 class="card-title">Actions</h2>
 
-        @if (j.applyLink; as link) {
+        @if (primaryLink(); as link) {
           <a mat-flat-button [href]="link" target="_blank" rel="noopener" class="action">
-            Open posting
+            {{ primaryLinkLabel() }}
           </a>
         } @else {
           <button mat-flat-button type="button" class="action" disabled>Open posting</button>
-          <p class="hint t-secondary">This posting has no apply link.</p>
+          <p class="hint t-secondary">This posting has no link.</p>
+        }
+
+        @if (secondaryLink(); as listing) {
+          <a mat-stroked-button [href]="listing" target="_blank" rel="noopener" class="action">
+            View listing
+          </a>
         }
 
         @if (j.isApplied && j.applicationId) {

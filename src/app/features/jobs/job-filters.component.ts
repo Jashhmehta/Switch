@@ -10,6 +10,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import type {
+  FoundBy,
   FreshnessWindow,
   JobFilters,
   JobSort,
@@ -79,6 +80,14 @@ export class JobFiltersComponent {
     { value: 'all', label: 'All' },
     { value: 'routine', label: 'Routine' },
     { value: 'manual', label: 'Manual' },
+    { value: 'muse', label: 'Muse' },
+    { value: 'naukri', label: 'Naukri' },
+  ];
+
+  protected readonly foundByOptions: readonly Option<FoundBy | 'all'>[] = [
+    { value: 'all', label: 'All' },
+    { value: 'claude', label: 'Claude' },
+    { value: 'muse', label: 'Muse' },
   ];
 
   protected readonly sortOptions: readonly Option<JobSort>[] = [
