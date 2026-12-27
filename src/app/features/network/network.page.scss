@@ -1,0 +1,119 @@
+@use 'typography' as type;
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.status-line {
+  margin: var(--space-3) 0;
+}
+
+.companies {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.companies th {
+  @include type.micro;
+  text-align: left;
+  color: var(--text-muted);
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.companies td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.companies tr:last-child td {
+  border-bottom: none;
+}
+
+.companies a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.companies a:hover {
+  text-decoration: underline;
+}
+
+// notes runs to several hundred characters on some rows. Two lines here, the
+// whole thing on the detail page.
+.note-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: var(--space-1);
+  max-width: 44ch;
+  font-size: 12px;
+}
+
+.tier {
+  display: inline-flex;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+// Unrated is a gap in the research, not a bad score, so it reads as muted
+// rather than as a tier of its own colour.
+.tier.unrated {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+@media (max-width: 1000px) {
+  .companies thead {
+    display: none;
+  }
+
+  .companies,
+  .companies tbody,
+  .companies tr,
+  .companies td {
+    display: block;
+    width: 100%;
+  }
+
+  .companies tr {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .companies tr:last-child {
+    border-bottom: none;
+  }
+
+  .companies td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+    border-bottom: none;
+  }
+
+  .companies td::before {
+    content: attr(data-label);
+    flex: 0 0 120px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .note-clamp {
+    max-width: none;
+  }
+}

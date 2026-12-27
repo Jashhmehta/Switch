@@ -40,6 +40,17 @@ export const routes: Routes = [
       //     import('./features/insights/insights.page').then((m) => m.InsightsPage),
       // },
       {
+        path: 'network',
+        title: 'Network',
+        loadComponent: () => import('./features/network/network.page').then((m) => m.NetworkPage),
+      },
+      {
+        path: 'network/:id',
+        // No static title: the page sets the company name once it has loaded.
+        loadComponent: () =>
+          import('./features/network/company-detail.page').then((m) => m.CompanyDetailPage),
+      },
+      {
         path: 'naukri',
         title: 'Naukri',
         loadComponent: () => import('./features/naukri/naukri.page').then((m) => m.NaukriPage),

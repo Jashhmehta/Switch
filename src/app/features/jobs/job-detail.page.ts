@@ -19,6 +19,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   JOB_SOURCE_LABELS,
   LEGIT_LABELS,
+  linkHost,
   postingLinks,
   ROLE_TRACK_LABELS,
   type Job,
@@ -238,13 +239,17 @@ export class JobDetailPage {
   });
 
   /** Where to apply and where it was listed, resolved in one place. */
-  private readonly links = computed(() =>
+  protected readonly links = computed(() =>
     postingLinks(this.job()?.applyLink ?? null, this.job()?.listingUrl ?? null),
   );
 
-  protected readonly primaryLink = computed(() => this.links().primary);
-  protected readonly primaryLinkLabel = computed(() => this.links().primaryLabel);
-  protected readonly secondaryLink = computed(() => this.links().secondary);
+  /**
+   * The Facts panel lists both URLs separately, even when they match. On the
+   * detail page the point is the whole record, not quick scanning, so seeing
+   * that the two are the same is itself the useful fact.
+   */
+  protected readonly applyHost = computed(() => linkHost(this.job()?.applyLink ?? null));
+  protected readonly listingHost = computed(() => linkHost(this.job()?.listingUrl ?? null));
 
   protected readonly sourceLabel = computed(() => {
     const job = this.job();

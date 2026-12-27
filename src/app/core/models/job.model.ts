@@ -127,24 +127,67 @@ function normaliseLink(value: string): string {
  * Naukri writes the same URL into both columns, and most older rows have no
  * listing_url at all.
  */
-export interface PostingLinks {
-  primary: string | null;
-  primaryLabel: 'Apply' | 'Open posting' | 'View listing';
-  secondary: string | null;
+/**
+ * One link to a posting, already labelled for display.
+ *
+ * "apply" is where Jash actually applies; "found" is where the job was first
+ * seen. They are the same URL far more often than not, which is why
+ * postingLinks collapses them rather than rendering a visible duplicate.
+ */
+export interface PostingLink {
+  href: string;
+  /** "Apply on naukri.com", or just "Apply" when the host will not parse. */
+  label: string;
+  kind: 'apply' | 'found';
+  host: string | null;
 }
 
-export function postingLinks(applyLink: string | null, listingUrl: string | null): PostingLinks {
+/**
+ * The host, for link text, so it is clear where a link goes before clicking.
+ * Returns null rather than guessing when the value will not parse as a URL.
+ */
+export function linkHost(url: string | null): string | null {
+  if (url === null) {
+    return null;
+  }
+  try {
+    const host = new URL(url.trim()).hostname.toLowerCase();
+    return host.startsWith('www.') ? host.slice(4) : host;
+  } catch {
+    return null;
+  }
+}
+
+function labelled(href: string, kind: 'apply' | 'found'): PostingLink {
+  const host = linkHost(href);
+  const verb = kind === 'apply' ? 'Apply' : 'Found';
+  const label = host === null ? verb : `${verb} on ${host}`;
+  return { href, label, kind, host };
+}
+
+/**
+ * The links to show for one job, apply first.
+ *
+ * Three different things produce a job with no listing_url, and only one of
+ * them is a gap: employer-board jobs never have a separate one, 22 older
+ * LinkedIn rows lost theirs permanently, and new rows always carry one. So a
+ * missing listing_url renders as nothing at all — no placeholder, no warning.
+ * Where the two URLs point at the same place, that is one link, not two.
+ */
+export function postingLinks(applyLink: string | null, listingUrl: string | null): PostingLink[] {
   const apply = cleanLink(applyLink);
   const listing = cleanLink(listingUrl);
-  const both = apply !== null && listing !== null && !sameDestination(apply, listing);
 
-  if (both) {
-    return { primary: apply, primaryLabel: 'Apply', secondary: listing };
+  if (apply !== null && listing !== null && !sameDestination(apply, listing)) {
+    return [labelled(apply, 'apply'), labelled(listing, 'found')];
   }
   if (apply !== null) {
-    return { primary: apply, primaryLabel: 'Open posting', secondary: null };
+    return [labelled(apply, 'apply')];
   }
-  return { primary: listing, primaryLabel: 'View listing', secondary: null };
+  if (listing !== null) {
+    return [labelled(listing, 'found')];
+  }
+  return [];
 }
 
 /** Null, or a string of nothing but spaces, is no link at all. */

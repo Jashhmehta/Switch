@@ -129,20 +129,13 @@
                     </span>
                   </td>
                   <td data-label="Posting">
-                    @if (links(row); as link) {
-                      <span class="links-cell">
-                        @if (link.primary; as primary) {
-                          <a [href]="primary" target="_blank" rel="noopener">
-                            {{ link.primaryLabel }}
-                          </a>
-                        } @else {
-                          <span class="t-secondary">No link</span>
-                        }
-                        @if (link.secondary; as listing) {
-                          <a [href]="listing" target="_blank" rel="noopener">View listing</a>
-                        }
-                      </span>
-                    }
+                    <span class="links-cell">
+                      @for (link of links(row); track link.href) {
+                        <a [href]="link.href" target="_blank" rel="noopener">{{ link.label }}</a>
+                      } @empty {
+                        <span class="t-secondary">No link</span>
+                      }
+                    </span>
                   </td>
                 </tr>
               }
