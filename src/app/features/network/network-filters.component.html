@@ -1,0 +1,120 @@
+<div class="filter-bar" role="search">
+  <mat-form-field appearance="outline" class="search">
+    <mat-label>Search</mat-label>
+    <input
+      matInput
+      type="search"
+      [value]="filters().search"
+      (input)="onSearch($event)"
+      placeholder="Company, industry, domain, title or stack"
+    />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Market</mat-label>
+    <mat-select [value]="filters().market" (selectionChange)="emit({ market: $event.value })">
+      @for (option of marketOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Hiring tier</mat-label>
+    <mat-select [value]="filters().intensity" (selectionChange)="emit({ intensity: $event.value })">
+      @for (option of intensityOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Role family</mat-label>
+    <mat-select
+      [value]="filters().roleFamily"
+      (selectionChange)="emit({ roleFamily: $event.value })"
+    >
+      @for (option of familyOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Location</mat-label>
+    <mat-select [value]="filters().location" (selectionChange)="emit({ location: $event.value })">
+      @for (option of locationOptions(); track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Origin</mat-label>
+    <mat-select [value]="filters().origin" (selectionChange)="emit({ origin: $event.value })">
+      @for (option of originOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Hiring frequency</mat-label>
+    <mat-select [value]="filters().frequency" (selectionChange)="emit({ frequency: $event.value })">
+      @for (option of frequencyOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Primary channel</mat-label>
+    <mat-select [value]="filters().channel" (selectionChange)="emit({ channel: $event.value })">
+      @for (option of channelOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Remote policy</mat-label>
+    <mat-select [value]="filters().remote" (selectionChange)="emit({ remote: $event.value })">
+      @for (option of remoteOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Entry level</mat-label>
+    <mat-select
+      [value]="filters().entryLevel"
+      (selectionChange)="emit({ entryLevel: $event.value })"
+    >
+      @for (option of entryOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Status</mat-label>
+    <mat-select [value]="filters().status" (selectionChange)="emit({ status: $event.value })">
+      @for (option of statusOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Contact search</mat-label>
+    <mat-select
+      [value]="filters().searchStatus"
+      (selectionChange)="emit({ searchStatus: $event.value })"
+    >
+      @for (option of searchStatusOptions; track option.value) {
+        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>

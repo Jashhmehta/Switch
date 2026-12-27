@@ -1,0 +1,88 @@
+@use 'typography' as type;
+
+.search-state {
+  margin: 0;
+}
+
+.contacts {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.contacts th {
+  @include type.micro;
+  text-align: left;
+  color: var(--text-muted);
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.contacts td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.contacts tr:last-child td {
+  border-bottom: none;
+}
+
+.contacts a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.verified {
+  margin-left: var(--space-2);
+  color: var(--good);
+}
+
+.outreach-cell {
+  width: 180px;
+  --mat-form-field-container-height: 40px;
+}
+
+::ng-deep .outreach-cell .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .contacts thead {
+    display: none;
+  }
+
+  .contacts,
+  .contacts tbody,
+  .contacts tr,
+  .contacts td {
+    display: block;
+    width: 100%;
+  }
+
+  .contacts tr {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .contacts td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+    border-bottom: none;
+  }
+
+  .contacts td::before {
+    content: attr(data-label);
+    flex: 0 0 110px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .outreach-cell {
+    width: auto;
+    flex: 1;
+  }
+}

@@ -1,0 +1,88 @@
+<app-page-header title="Network" subtitle="The target companies, and who to reach there" />
+
+<div class="tiles">
+  <app-stat-tile label="Companies" [value]="summary().total.toString()" [note]="marketSplit()" />
+  <app-stat-tile label="Tier 1 / 2 / 3" [value]="tierSplit()" [note]="tierNote()" />
+  <app-stat-tile
+    label="Contact search pending"
+    [value]="summary().searchPending.toString()"
+    note="Companies Muse has not looked at yet"
+  />
+  <app-stat-tile
+    label="Contacts found"
+    [value]="summary().contacts.toString()"
+    note="People found at these companies so far"
+  />
+</div>
+
+<app-network-filters
+  [filters]="filters()"
+  [locations]="summary().locations"
+  (filtersChange)="applyFilters($event)"
+/>
+
+@if (loading()) {
+  <p class="status-line t-secondary" role="status">Loading companies</p>
+  <app-skeleton [count]="3" [height]="120" />
+} @else if (error()) {
+  <section class="card">
+    <app-empty-state icon="error_outline" [message]="error() ?? ''">
+      <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+    </app-empty-state>
+  </section>
+} @else if (companies().length === 0) {
+  <section class="card">
+    <app-empty-state icon="filter_alt_off" message="No companies match these filters.">
+      @if (!isDefault()) {
+        <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+      }
+    </app-empty-state>
+  </section>
+} @else {
+  <p class="status-line t-secondary" role="status">{{ countLine() }}</p>
+
+  <section class="card">
+    <table class="companies">
+      <caption class="sr-only">
+        Target companies, sorted by hiring tier then by name
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Company</th>
+          <th scope="col">Market</th>
+          <th scope="col">Tier</th>
+          <th scope="col">SE function</th>
+          <th scope="col">Channel</th>
+          <th scope="col">Locations</th>
+          <th scope="col">Hiring</th>
+          <th scope="col">Contacts</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Keyed on id, never on name: eight companies appear twice, once
+             per market, and a name key would collapse them. -->
+        @for (company of companies(); track company.id) {
+          <tr>
+            <td data-label="Company">
+              <a [routerLink]="['/network', company.id]">{{ company.company }}</a>
+              @if (company.notes) {
+                <span class="note-clamp t-secondary">{{ company.notes }}</span>
+              }
+            </td>
+            <td data-label="Market">{{ marketLabel(company.market) }}</td>
+            <td data-label="Tier">
+              <span class="tier" [class.unrated]="company.seHiringIntensity === null">
+                {{ intensityLabel(company.seHiringIntensity) }}
+              </span>
+            </td>
+            <td data-label="SE function">{{ showText(company.seFunctionName) }}</td>
+            <td data-label="Channel">{{ showValue(company.primaryChannel) }}</td>
+            <td data-label="Locations">{{ showList(company.indiaLocations) }}</td>
+            <td data-label="Hiring">{{ showValue(company.hiringFrequency) }}</td>
+            <td data-label="Contacts" class="t-tabular">{{ contactCount(company) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

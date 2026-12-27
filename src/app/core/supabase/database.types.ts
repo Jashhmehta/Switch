@@ -218,6 +218,93 @@ export type Database = {
         }
         Relationships: []
       }
+      contacts: {
+        Row: {
+          company: string
+          company_id: string | null
+          contact_type: string | null
+          created_at: string
+          email: string | null
+          email_verified: boolean
+          first_contacted_at: string | null
+          found_by: string | null
+          full_name: string
+          id: string
+          last_contacted_at: string | null
+          linkedin_url: string | null
+          location: string | null
+          mutual_connections: number | null
+          notes: string | null
+          outcome: string | null
+          outreach_channel: string | null
+          outreach_status: string
+          owner_id: string
+          replied_at: string | null
+          role_title: string | null
+          run_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company: string
+          company_id?: string | null
+          contact_type?: string | null
+          created_at?: string
+          email?: string | null
+          email_verified?: boolean
+          first_contacted_at?: string | null
+          found_by?: string | null
+          full_name: string
+          id?: string
+          last_contacted_at?: string | null
+          linkedin_url?: string | null
+          location?: string | null
+          mutual_connections?: number | null
+          notes?: string | null
+          outcome?: string | null
+          outreach_channel?: string | null
+          outreach_status?: string
+          owner_id: string
+          replied_at?: string | null
+          role_title?: string | null
+          run_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          company?: string
+          company_id?: string | null
+          contact_type?: string | null
+          created_at?: string
+          email?: string | null
+          email_verified?: boolean
+          first_contacted_at?: string | null
+          found_by?: string | null
+          full_name?: string
+          id?: string
+          last_contacted_at?: string | null
+          linkedin_url?: string | null
+          location?: string | null
+          mutual_connections?: number | null
+          notes?: string | null
+          outcome?: string | null
+          outreach_channel?: string | null
+          outreach_status?: string
+          owner_id?: string
+          replied_at?: string | null
+          role_title?: string | null
+          run_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contacts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "target_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       education: {
         Row: {
           created_at: string
@@ -1357,6 +1444,7 @@ export type Database = {
           duplicates_skipped: number | null
           duration_sec: number | null
           finished_at: string | null
+          found_by: string | null
           gate_rejected: number | null
           id: string
           new_board_slugs: string[] | null
@@ -1394,6 +1482,7 @@ export type Database = {
           duplicates_skipped?: number | null
           duration_sec?: number | null
           finished_at?: string | null
+          found_by?: never
           gate_rejected?: number | null
           id?: string
           new_board_slugs?: string[] | null
@@ -1430,6 +1519,7 @@ export type Database = {
           duplicates_skipped?: number | null
           duration_sec?: number | null
           finished_at?: string | null
+          found_by?: never
           gate_rejected?: number | null
           id?: string
           new_board_slugs?: string[] | null
@@ -1453,6 +1543,127 @@ export type Database = {
           sweep_code?: string
           sweep_label?: string | null
           zero_result?: never
+        }
+        Relationships: []
+      }
+      target_companies: {
+        Row: {
+          ats_platform: string | null
+          ats_slug: string | null
+          careers_url: string | null
+          company: string
+          company_origin: string | null
+          contacts_search_status: string | null
+          contacts_searched_at: string | null
+          created_at: string
+          evidence_date: string | null
+          evidence_url: string | null
+          experience_range_seen: string | null
+          hires_at_entry_level: string | null
+          hiring_channels: string[] | null
+          hiring_frequency: string | null
+          id: string
+          india_locations: string[] | null
+          industry: string | null
+          leader_title: string | null
+          market: string
+          notes: string | null
+          owner_id: string
+          primary_channel: string | null
+          product_domain: string | null
+          remote_policy: string | null
+          researched_on: string | null
+          run_id: string | null
+          salary_band: string | null
+          se_function_name: string | null
+          se_hiring_intensity: number | null
+          se_role_families: string[] | null
+          se_team_size_india: string | null
+          se_titles_used: string[] | null
+          size_band: string | null
+          status: string
+          tech_stack: string | null
+          updated_at: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ats_platform?: string | null
+          ats_slug?: string | null
+          careers_url?: string | null
+          company: string
+          company_origin?: string | null
+          contacts_search_status?: string | null
+          contacts_searched_at?: string | null
+          created_at?: string
+          evidence_date?: string | null
+          evidence_url?: string | null
+          experience_range_seen?: string | null
+          hires_at_entry_level?: string | null
+          hiring_channels?: string[] | null
+          hiring_frequency?: string | null
+          id?: string
+          india_locations?: string[] | null
+          industry?: string | null
+          leader_title?: string | null
+          market: string
+          notes?: string | null
+          owner_id: string
+          primary_channel?: string | null
+          product_domain?: string | null
+          remote_policy?: string | null
+          researched_on?: string | null
+          run_id?: string | null
+          salary_band?: string | null
+          se_function_name?: string | null
+          se_hiring_intensity?: number | null
+          se_role_families?: string[] | null
+          se_team_size_india?: string | null
+          se_titles_used?: string[] | null
+          size_band?: string | null
+          status?: string
+          tech_stack?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          ats_platform?: string | null
+          ats_slug?: string | null
+          careers_url?: string | null
+          company?: string
+          company_origin?: string | null
+          contacts_search_status?: string | null
+          contacts_searched_at?: string | null
+          created_at?: string
+          evidence_date?: string | null
+          evidence_url?: string | null
+          experience_range_seen?: string | null
+          hires_at_entry_level?: string | null
+          hiring_channels?: string[] | null
+          hiring_frequency?: string | null
+          id?: string
+          india_locations?: string[] | null
+          industry?: string | null
+          leader_title?: string | null
+          market?: string
+          notes?: string | null
+          owner_id?: string
+          primary_channel?: string | null
+          product_domain?: string | null
+          remote_policy?: string | null
+          researched_on?: string | null
+          run_id?: string | null
+          salary_band?: string | null
+          se_function_name?: string | null
+          se_hiring_intensity?: number | null
+          se_role_families?: string[] | null
+          se_team_size_india?: string | null
+          se_titles_used?: string[] | null
+          size_band?: string | null
+          status?: string
+          tech_stack?: string | null
+          updated_at?: string
+          website?: string | null
         }
         Relationships: []
       }
@@ -1850,6 +2061,77 @@ export type Database = {
           p_reason_label: string
         }
         Returns: string
+      }
+      muse_already_applied: {
+        Args: { p_token: string }
+        Returns: {
+          company: string
+          role_title: string
+        }[]
+      }
+      muse_close_run: {
+        Args: { p_run_id: string; p_stats: Json; p_token: string }
+        Returns: undefined
+      }
+      muse_dismissed_recent: {
+        Args: { p_token: string }
+        Returns: {
+          company: string
+          dismissed_at: string
+          dismissed_reason: string
+          role_title: string
+        }[]
+      }
+      muse_insert_application: {
+        Args: {
+          p_applied_at: string
+          p_company: string
+          p_notes: string
+          p_role_title: string
+          p_token: string
+        }
+        Returns: string
+      }
+      muse_insert_job: {
+        Args: { p_job: Json; p_token: string }
+        Returns: string
+      }
+      muse_log_gate: {
+        Args: {
+          p_examples?: string[]
+          p_gate_code: string
+          p_gate_label: string
+          p_rejected_count: number
+          p_run_id: string
+          p_token: string
+        }
+        Returns: undefined
+      }
+      muse_log_source: {
+        Args: {
+          p_best_score: number
+          p_block_reason?: string
+          p_blocked?: boolean
+          p_candidates_found: number
+          p_duplicates: number
+          p_notes?: string
+          p_recorded: number
+          p_run_id: string
+          p_token: string
+        }
+        Returns: undefined
+      }
+      muse_open_run: {
+        Args: { p_prompt_version: string; p_token: string }
+        Returns: string
+      }
+      muse_recent_captures: {
+        Args: { p_token: string }
+        Returns: {
+          company: string
+          posted_at: string
+          role_title: string
+        }[]
       }
       restore_job: {
         Args: { p_feedback_id?: string; p_job_id: string }

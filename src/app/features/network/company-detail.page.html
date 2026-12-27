@@ -1,0 +1,126 @@
+<a class="back" routerLink="/network">Back to the network</a>
+
+@if (loading()) {
+  <p class="t-secondary" role="status">Loading company</p>
+  <app-skeleton [count]="3" [height]="160" />
+} @else if (error()) {
+  <section class="card">
+    <app-empty-state icon="error_outline" [message]="error() ?? ''">
+      <a mat-stroked-button routerLink="/network">Back to the network</a>
+    </app-empty-state>
+  </section>
+} @else if (company(); as c) {
+  <header class="head">
+    <h1 class="title">{{ c.company }}</h1>
+    <p class="sub t-secondary">
+      {{ marketLabel(c.market) }} · {{ intensityLabel(c.seHiringIntensity) }}
+    </p>
+  </header>
+
+  <div class="stack">
+    <section class="card">
+      <h2 class="card-title">Identity</h2>
+      <app-field-row label="Company" [value]="c.company" />
+      <app-field-row label="Website">
+        @if (c.website; as url) {
+          <a [href]="url" target="_blank" rel="noopener">{{ url }}</a>
+        } @else {
+          {{ showText(null) }}
+        }
+      </app-field-row>
+      <app-field-row label="Careers page">
+        @if (c.careersUrl; as url) {
+          <a [href]="url" target="_blank" rel="noopener">{{ url }}</a>
+        } @else {
+          {{ showText(null) }}
+        }
+      </app-field-row>
+      <app-field-row label="Origin" [value]="showValue(c.companyOrigin)" />
+      <app-field-row label="Industry" [value]="showText(c.industry)" />
+      <app-field-row label="Product domain" [value]="showText(c.productDomain)" />
+      <app-field-row label="Size band" [value]="showText(c.sizeBand)" />
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">The SE function</h2>
+      <app-field-row label="Called" [value]="showText(c.seFunctionName)" />
+      <app-field-row label="Titles used" [value]="showList(c.seTitlesUsed)" />
+      <app-field-row label="Role families" [value]="showList(c.seRoleFamilies)" />
+      <!-- Filled on only 12 of 164 rows. A dash here is a known gap, not a
+           broken page. -->
+      <app-field-row label="Leader title" [value]="showText(c.leaderTitle)" />
+      <app-field-row label="Team size, India" [value]="showText(c.seTeamSizeIndia)" />
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Hiring</h2>
+      <app-field-row label="Intensity" [value]="intensityLabel(c.seHiringIntensity)" />
+      <app-field-row label="Frequency" [value]="showValue(c.hiringFrequency)" />
+      <app-field-row label="Experience seen" [value]="showText(c.experienceRangeSeen)" />
+      <app-field-row label="Entry level" [value]="showValue(c.hiresAtEntryLevel)" />
+      <app-field-row label="Salary band" [value]="showText(c.salaryBand)" />
+      <app-field-row label="Remote policy" [value]="showValue(c.remotePolicy)" />
+      <app-field-row label="Locations" [value]="showList(c.indiaLocations)" />
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">How to reach them</h2>
+      <app-field-row label="Channels" [value]="showList(c.hiringChannels)" />
+      <app-field-row label="Primary channel" [value]="showValue(c.primaryChannel)" />
+      <app-field-row label="ATS" [value]="showValue(c.atsPlatform)" />
+      <app-field-row label="ATS slug" [value]="showText(c.atsSlug)" />
+      <app-field-row label="Evidence">
+        @if (c.evidenceUrl; as url) {
+          <a [href]="url" target="_blank" rel="noopener">{{ url }}</a>
+        } @else {
+          {{ showText(null) }}
+        }
+      </app-field-row>
+      <app-field-row
+        label="Evidence date"
+        [value]="c.evidenceDate ? formatted(c.evidenceDate) : showText(null)"
+      />
+      <app-field-row label="Tech stack" [value]="showText(c.techStack)" />
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Status</h2>
+      <mat-form-field appearance="outline" class="status-select">
+        <mat-label>Status</mat-label>
+        <mat-select
+          [value]="c.status"
+          [disabled]="savingStatus()"
+          (selectionChange)="changeStatus($event.value)"
+        >
+          @for (option of statusOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <app-field-row label="Researched" [value]="showText(c.researchedOn)" />
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Notes</h2>
+      <!-- Stored as several " | " separated fragments, such as
+           "HQ: United States" and "Earlier fit-based pass, tier 2: …". Each
+           gets its own line so the provenance is readable. -->
+      @if (notes().length === 0) {
+        <p class="t-secondary">No notes recorded.</p>
+      } @else {
+        <ul class="notes">
+          @for (line of notes(); track $index) {
+            <li>{{ line }}</li>
+          }
+        </ul>
+      }
+    </section>
+
+    <app-contacts-panel
+      [contacts]="contacts()"
+      [loading]="loadingContacts()"
+      [searchStatus]="c.contactsSearchStatus"
+      [searchedAt]="c.contactsSearchedAt"
+    />
+  </div>
+}

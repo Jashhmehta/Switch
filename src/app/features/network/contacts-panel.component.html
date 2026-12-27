@@ -1,0 +1,79 @@
+<section class="card">
+  <h2 class="card-title">Contacts</h2>
+
+  @if (loading()) {
+    <p class="t-secondary" role="status">Loading contacts</p>
+  } @else if (contacts().length === 0) {
+    <app-empty-state
+      icon="person_search"
+      message="No contacts found yet. Muse fills these in; until then this company has nobody recorded against it."
+    >
+      <p class="search-state t-secondary">
+        {{ searchStatusLabel() }}
+        @if (searchedAt(); as when) {
+          · last looked {{ formatted(when) }}
+        }
+      </p>
+    </app-empty-state>
+  } @else {
+    <table class="contacts">
+      <caption class="sr-only">
+        People recorded at this company
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Role</th>
+          <th scope="col">Type</th>
+          <th scope="col">Location</th>
+          <th scope="col">Mutuals</th>
+          <th scope="col">Email</th>
+          <th scope="col">Outreach</th>
+          <th scope="col">LinkedIn</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (contact of contacts(); track contact.id) {
+          <tr>
+            <td data-label="Name">{{ contact.fullName }}</td>
+            <td data-label="Role">{{ showText(contact.roleTitle) }}</td>
+            <td data-label="Type">{{ showValue(contact.contactType) }}</td>
+            <td data-label="Location">{{ showText(contact.location) }}</td>
+            <td data-label="Mutuals" class="t-tabular">
+              {{ contact.mutualConnections ?? notRecorded }}
+            </td>
+            <!-- Deliberately unfilled for now. The column stays visible so
+                 there is already a home for it when it is populated. -->
+            <td data-label="Email">
+              {{ showText(contact.email) }}
+              @if (contact.email && contact.emailVerified) {
+                <span class="verified t-micro">verified</span>
+              }
+            </td>
+            <td data-label="Outreach">
+              <mat-form-field appearance="outline" class="outreach-cell">
+                <mat-select
+                  [value]="contact.outreachStatus"
+                  [disabled]="busyId() === contact.id"
+                  [attr.aria-label]="'Outreach status for ' + contact.fullName"
+                  (selectionChange)="changeOutreach(contact, $event.value)"
+                >
+                  @for (option of outreachOptions; track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </td>
+            <td data-label="LinkedIn">
+              @if (contact.linkedinUrl; as url) {
+                <a [href]="url" target="_blank" rel="noopener">Profile</a>
+              } @else {
+                {{ notRecorded }}
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
