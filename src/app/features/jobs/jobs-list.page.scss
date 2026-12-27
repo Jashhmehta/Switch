@@ -85,3 +85,11 @@
 .hidden-when::before {
   content: '· ';
 }
+
+// Who found what, across every job. Set apart from the filtered count beside
+// it so the two numbers are not read as one sentence.
+.found-split {
+  margin-left: var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--border);
+}

@@ -22,7 +22,7 @@ import {
   postingLinks,
   ROLE_TRACK_LABELS,
   type Job,
-  type PostingLinks,
+  type PostingLink,
   type RoleTrack,
 } from '../../core/models/job.model';
 import { ApplicationsService } from '../../core/services/applications.service';
@@ -231,7 +231,7 @@ export class ApplicationsPage {
   }
 
   /** Same one or two links as the job detail page, from the same helper. */
-  protected links(row: ApplicationRow): PostingLinks {
+  protected links(row: ApplicationRow): PostingLink[] {
     return postingLinks(row.applyLink, row.listingUrl);
   }
 

@@ -16,12 +16,18 @@ import {
   isDefaultFilters,
   paramsFromFilters,
 } from '../../core/models/job-filters.params';
-import { DEFAULT_JOB_FILTERS, type Job, type JobFilters } from '../../core/models/job.model';
+import {
+  DEFAULT_JOB_FILTERS,
+  type FoundBy,
+  type Job,
+  type JobFilters,
+} from '../../core/models/job.model';
 import { JobsService } from '../../core/services/jobs.service';
 import { ToastService } from '../../core/services/toast.service';
 import { formatDate } from '../../core/utils/date.util';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
+import { FoundByChipComponent } from '../../shared/ui/found-by-chip.component';
 import { JobCardComponent } from './job-card.component';
 import { JobFiltersComponent } from './job-filters.component';
 import { AddJobDialogComponent } from './add-job-dialog.component';
@@ -34,6 +40,7 @@ import { AddJobDialogComponent } from './add-job-dialog.component';
     MatIconModule,
     PageHeaderComponent,
     JobFiltersComponent,
+    FoundByChipComponent,
     JobCardComponent,
     EmptyStateComponent,
   ],
@@ -80,6 +87,18 @@ export class JobsListPage {
     return `${all.length} ${jobWord}, ${notApplied} not applied`;
   });
 
+  /**
+   * Who found what, across every job rather than the filtered set. This is
+   * the number that will show the Muse pipeline coming to life, so it should
+   * not move when the filter bar does.
+   */
+  protected readonly foundByCounts = signal<Record<FoundBy, number> | null>(null);
+
+  protected readonly foundByLine = computed(() => {
+    const counts = this.foundByCounts();
+    return counts === null ? null : `${counts.claude} Claude · ${counts.muse} Muse`;
+  });
+
   /** Bumped by Try again so a retry re-runs the same filters. */
   private readonly reloadToken = signal(0);
 
@@ -99,12 +118,14 @@ export class JobsListPage {
     this.error.set(null);
     try {
       // Both lists in one round trip's worth of waiting.
-      const [visible, dismissed] = await Promise.all([
+      const [visible, dismissed, foundBy] = await Promise.all([
         this.jobsService.list(filters),
         this.jobsService.listDismissed(),
+        this.jobsService.countsByFoundBy(),
       ]);
       this.jobs.set(visible);
       this.hidden.set(dismissed);
+      this.foundByCounts.set(foundBy);
     } catch (cause) {
       this.jobs.set([]);
       this.hidden.set([]);

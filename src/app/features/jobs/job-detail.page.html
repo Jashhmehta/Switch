@@ -98,6 +98,27 @@
           </app-field-row>
         }
         <app-field-row label="Source site" [value]="j.sourceSite ?? 'Not stated'" />
+        <!-- Both URLs, each on its own row, even when they are the same. A
+             null listing_url is not a gap for most rows, so it reads as
+             "Not recorded" rather than as anything missing. -->
+        <app-field-row label="Found on">
+          @if (j.listingUrl) {
+            <a [href]="j.listingUrl" target="_blank" rel="noopener">
+              {{ listingHost() ?? j.listingUrl }}
+            </a>
+          } @else {
+            <span class="t-secondary">Not recorded</span>
+          }
+        </app-field-row>
+        <app-field-row label="Apply link">
+          @if (j.applyLink) {
+            <a [href]="j.applyLink" target="_blank" rel="noopener">
+              {{ applyHost() ?? j.applyLink }}
+            </a>
+          } @else {
+            <span class="t-secondary">Not recorded</span>
+          }
+        </app-field-row>
         <app-field-row label="Company type" [value]="j.companyType ?? 'Not stated'" />
         <app-field-row label="Salary range" [value]="j.salaryRange ?? 'Not stated'" />
         <app-field-row label="Legitimacy">
@@ -111,19 +132,19 @@
       <section class="card actions">
         <h2 class="card-title">Actions</h2>
 
-        @if (primaryLink(); as link) {
-          <a mat-flat-button [href]="link" target="_blank" rel="noopener" class="action">
-            {{ primaryLinkLabel() }}
-          </a>
-        } @else {
+        @for (link of links(); track link.href) {
+          @if (link.kind === 'apply') {
+            <a mat-flat-button [href]="link.href" target="_blank" rel="noopener" class="action">
+              {{ link.label }}
+            </a>
+          } @else {
+            <a mat-stroked-button [href]="link.href" target="_blank" rel="noopener" class="action">
+              {{ link.label }}
+            </a>
+          }
+        } @empty {
           <button mat-flat-button type="button" class="action" disabled>Open posting</button>
           <p class="hint t-secondary">This posting has no link.</p>
-        }
-
-        @if (secondaryLink(); as listing) {
-          <a mat-stroked-button [href]="listing" target="_blank" rel="noopener" class="action">
-            View listing
-          </a>
         }
 
         @if (j.isApplied && j.applicationId) {

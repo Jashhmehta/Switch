@@ -29,7 +29,12 @@
     </app-empty-state>
   </section>
 } @else {
-  <p class="status-line t-secondary" role="status">{{ countLine() }}</p>
+  <p class="status-line t-secondary" role="status">
+    {{ countLine() }}
+    @if (foundByLine(); as split) {
+      <span class="found-split">{{ split }}</span>
+    }
+  </p>
   <div class="card-grid">
     @for (job of jobs(); track job.id) {
       <app-job-card [job]="job" />
@@ -52,6 +57,9 @@
               <span class="hidden-company">{{ job.company }}</span>
               <span class="hidden-role">{{ job.roleTitle }}</span>
               <span class="hidden-site">{{ job.sourceSite ?? 'Source not stated' }}</span>
+              @if (job.foundBy; as found) {
+                <app-found-by-chip [foundBy]="found" />
+              }
               <span class="hidden-reason">{{ job.dismissedReason ?? 'No reason recorded' }}</span>
               @if (job.dismissedAt) {
                 <span class="hidden-when">{{ formatDate(job.dismissedAt) }}</span>
